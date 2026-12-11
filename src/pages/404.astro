@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { popularStates } from '../data/states';
+
+const pageTitle = 'Page not found (404) | FoundersLLC';
+const description =
+  'That page does not exist. Jump to the state directory, the LLC cost calculator, or our best formation service comparison.';
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  path="/404/"
+  noindex
+  exactTitle
+>
+  <section class="section">
+    <div class="container-page">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="eyebrow">Error 404</p>
+        <p class="mt-4 text-6xl font-bold tracking-tight text-accent sm:text-7xl">404</p>
+        <h1 class="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          This page moved, dissolved, or never filed.
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-muted">
+          The link you followed does not point to anything here. The good news: the two things most
+          founders need are one click away.
+        </p>
+
+        <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <a href="/states/" class="btn btn-primary">
+            Browse state guides
+            <Icon name="arrow-right" size={15} />
+          </a>
+          <a href="/#calculator" class="btn btn-secondary">
+            Open the cost calculator
+            <Icon name="calculator" size={15} />
+          </a>
+        </div>
+
+        <div class="mt-10 rounded-2xl border border-line bg-surface p-5 text-left">
+          <h2 class="text-sm font-semibold text-ink">Popular destinations</h2>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <a href="/" class="chip hover:border-accent hover:text-accent">Home</a>
+            <a href="/guides/" class="chip hover:border-accent hover:text-accent">All guides</a>
+            <a href="/guides/best-llc-services/" class="chip hover:border-accent hover:text-accent">
+              Best LLC services
+            </a>
+            <a href="/guides/wyoming-vs-delaware-llc/" class="chip hover:border-accent hover:text-accent">
+              Wyoming vs. Delaware
+            </a>
+            {popularStates.slice(0, 6).map((state) => (
+              <a href={`/states/${state.slug}/`} class="chip hover:border-accent hover:text-accent">
+                {state.name}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <p class="mt-6 text-xs text-muted">
+          Think this is a broken link on our side? Email
+          {' '}<a href="mailto:hello@foundersllc.online" class="link">hello@foundersllc.online</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,104 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import DisclosureBar from '../components/DisclosureBar.astro';
+import { absoluteUrl, site } from '../lib/site';
+import { organizationSchema, websiteSchema, type JsonLd } from '../lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  schema?: JsonLd | JsonLd[];
+  ogType?: 'website' | 'article';
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  exactTitle?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  schema = [],
+  ogType = 'website',
+  image = '/og.png',
+  imageAlt = 'FoundersLLC — independent US LLC formation comparisons',
+  noindex = false,
+  exactTitle = false,
+} = Astro.props;
+
+const normalizedPath = `/${path.replace(/^\/+|\/+$/g, '')}${path === '/' ? '' : '/'}`.replace(/^\/\/$/, '/');
+const canonical = absoluteUrl(normalizedPath === '//' ? '/' : normalizedPath);
+const graph = [organizationSchema(), websiteSchema(), ...(Array.isArray(schema) ? schema : [schema])];
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+const fullTitle = exactTitle || title.includes(site.name) ? title : `${title} | ${site.name}`;
+---
+
+<!doctype html>
+<html lang="en" data-accent="cobalt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbfcfe" />
+    <meta name="theme-color" content="#060a12" media="(prefers-color-scheme: dark)" />
+
+    <script is:inline>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var theme = localStorage.getItem('fl-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (theme === 'dark' || (!theme && prefersDark)) root.classList.add('dark');
+          var accent = localStorage.getItem('fl-accent');
+          var allowed = ['cobalt', 'emerald', 'indigo', 'amber', 'steel'];
+          if (accent && allowed.indexOf(accent) !== -1) root.dataset.accent = accent;
+        } catch (error) {}
+      })();
+    </script>
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
+    />
+    <meta name="author" content={site.name} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" type="application/xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absoluteUrl(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteUrl(image)} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <script type="application/ld+json" is:inline set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <DisclosureBar />
+    <Navbar />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

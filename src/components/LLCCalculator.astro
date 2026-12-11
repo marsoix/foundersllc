@@ -1,0 +1,388 @@
+---
+import { topLlcProviders } from '../data/affiliates';
+import { getState, states } from '../data/states';
+import {
+  affiliatePath,
+  formatCurrency,
+  providerAnnualTotal,
+  providerFirstYearTotal,
+} from '../lib/format';
+import Icon from './Icon.astro';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'calculator' } = Astro.props;
+
+const defaultState = getState('wyoming') ?? states[0];
+const initialRows = topLlcProviders.map((provider) => ({
+  provider,
+  total: providerFirstYearTotal(provider, defaultState, true),
+  annual: providerAnnualTotal(provider, defaultState, true),
+  href: affiliatePath(provider.affiliateUrl),
+  initials: provider.name
+    .replace(/\(.*?\)/g, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join(''),
+}));
+const lowestTotal = Math.min(...initialRows.map((row) => row.total));
+
+const calcData = {
+  states: states.map((state) => ({
+    slug: state.slug,
+    name: state.name,
+    abbreviation: state.abbreviation,
+    filingFee: state.filingFee,
+    annualReportFee: state.annualReportFee,
+    annualFrequency: state.annualFrequency,
+  })),
+  providers: topLlcProviders.map((provider) => ({
+    id: provider.id,
+    name: provider.name,
+    shortName: provider.shortName,
+    badge: provider.badge,
+    formationFee: provider.pricing.formationFee,
+    einFee: provider.pricing.einFee,
+    operatingAgreementFee: provider.pricing.operatingAgreementFee,
+    raRenewal: provider.pricing.registeredAgentRenewal,
+    href: affiliatePath(provider.affiliateUrl),
+    review: `/guides/best-llc-services/#${provider.id}`,
+    initials: provider.name
+      .replace(/\(.*?\)/g, '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word.charAt(0))
+      .join(''),
+  })),
+};
+const calcJson = JSON.stringify(calcData).replace(/</g, '\\u003c');
+---
+
+<section class="section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="container-page">
+    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Interactive calculator</p>
+        <h2 id={`${id}-title`} class="section-title mt-3">
+          What will your LLC actually cost?
+        </h2>
+        <p class="section-lead mt-3">
+          Pick your state and the services you need. We calculate the exact first-year total and
+          recurring annual cost for the three providers we recommend — no email required.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-muted">
+        <Icon name="calculator" size={15} />
+        <span>Updated for 2026 state fees</span>
+      </div>
+    </div>
+
+    <div class="mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-md)]">
+      <div class="grid lg:grid-cols-[0.82fr_1.18fr]">
+        <div class="border-b border-line bg-surface-2 p-5 sm:p-7 lg:border-b-0 lg:border-r">
+          <div class="field">
+            <label for="calc-state" class="field-label">Where will you form your LLC?</label>
+            <select id="calc-state" class="select mt-1" aria-describedby="calc-state-help">
+              {states.map((state) => (
+                <option value={state.slug} selected={state.slug === defaultState.slug}>
+                  {state.name} — {formatCurrency(state.filingFee)} filing fee
+                </option>
+              ))}
+            </select>
+            <p id="calc-state-help" class="mt-1 text-[11px] text-muted">
+              Standard online filing fee. Some states add franchise taxes or publication costs.
+            </p>
+          </div>
+
+          <div class="mt-5 space-y-2.5" role="group" aria-label="Cost options">
+            <label class="switch-row">
+              <input type="checkbox" id="calc-ra" class="toggle" checked />
+              <span>
+                <span class="block text-[13px] font-semibold leading-snug text-ink">
+                  Need Registered Agent Service
+                </span>
+                <span class="mt-0.5 block text-[11px] leading-snug text-muted">
+                  Required in every state. Included free in year one by all three providers;
+                  toggle to add renewals from year two.
+                </span>
+              </span>
+            </label>
+
+            <label class="switch-row">
+              <input type="checkbox" id="calc-ein" class="toggle" checked />
+              <span>
+                <span class="block text-[13px] font-semibold leading-snug text-ink">
+                  Need EIN &amp; Operating Agreement
+                </span>
+                <span class="mt-0.5 block text-[11px] leading-snug text-muted">
+                  Adds each provider's published add-on estimate. You can also get an EIN free
+                  directly from the IRS.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div class="mt-5 rounded-xl border border-line bg-surface p-4">
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-xs text-muted">State filing fee</span>
+              <span id="calc-state-fee" class="text-sm font-semibold tabular-nums text-ink">
+                {formatCurrency(defaultState.filingFee)}
+              </span>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-4">
+              <span class="text-xs text-muted">Annual state requirement</span>
+              <span id="calc-state-annual" class="text-sm font-semibold tabular-nums text-ink">
+                {formatCurrency(defaultState.annualReportFee)} · {defaultState.annualFrequency}
+              </span>
+            </div>
+            <a
+              id="calc-state-link"
+              href={`/states/${defaultState.slug}/`}
+              class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+            >
+              Read the {defaultState.name} LLC guide
+              <Icon name="arrow-right" size={13} />
+            </a>
+          </div>
+
+          <p class="mt-4 text-[10px] leading-relaxed text-muted">
+            Estimates cover formation and selected add-ons. Annual reports, franchise taxes, and local
+            license fees are shown separately. Registered agent renewals and optional add-ons vary by
+            provider. Confirm final pricing at checkout.
+          </p>
+        </div>
+
+        <div class="p-5 sm:p-7">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 id="calc-title" class="text-base font-semibold text-ink">
+                Estimated first-year cost in {defaultState.name}
+              </h3>
+              <p class="mt-1 text-xs text-muted">
+                Service fee + {defaultState.name} filing fee + selected add-ons
+              </p>
+            </div>
+            <span class="badge badge-neutral">3 services compared</span>
+          </div>
+
+          <p id="calc-live" class="sr-only" aria-live="polite"></p>
+
+          <div id="calc-results" class="mt-5 space-y-3">
+            {initialRows.map(({ provider, total, annual, href, initials }) => (
+              <div class="rounded-xl border border-line bg-surface p-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex min-w-0 items-center gap-3">
+                    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-accent-soft text-xs font-bold text-accent">
+                      {initials}
+                    </span>
+                    <div class="min-w-0">
+                      <p class="truncate text-sm font-semibold text-ink">{provider.name}</p>
+                      <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] font-semibold text-accent">{provider.badge}</span>
+                        {total === lowestTotal && (
+                          <span class="badge badge-success text-[9px]">Lowest total</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <p class="text-[9px] font-semibold uppercase tracking-wider text-muted">
+                      First year
+                    </p>
+                    <p class="text-xl font-bold leading-tight tracking-tight tabular-nums text-ink">
+                      {formatCurrency(total)}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted">
+                  <span>Service {formatCurrency(provider.pricing.formationFee)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>State {formatCurrency(defaultState.filingFee)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    EIN &amp; OA {formatCurrency(provider.pricing.einFee + provider.pricing.operatingAgreementFee)}
+                  </span>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+                  <p class="text-[11px] text-muted">
+                    Year 2+: <strong class="font-semibold text-ink">{formatCurrency(annual)}</strong>/yr
+                    <span class="text-[10px]"> (state + agent)</span>
+                  </p>
+                  <div class="flex items-center gap-2">
+                    <a href={href} class="btn btn-primary btn-sm" rel="sponsored nofollow noopener" target="_blank">
+                      Visit {provider.shortName}
+                      <Icon name="arrow-up-right" size={13} />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted">
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="info" size={12} />
+              Annual report and franchise tax are not included in formation totals.
+            </span>
+            <a href="/guides/best-llc-services/" class="font-medium text-accent hover:underline">
+              How we rank these services
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="calc-data" is:inline set:html={calcJson} />
+
+<script>
+  interface CalcState {
+    slug: string;
+    name: string;
+    abbreviation: string;
+    filingFee: number;
+    annualReportFee: number;
+    annualFrequency: string;
+  }
+
+  interface CalcProvider {
+    id: string;
+    name: string;
+    shortName: string;
+    badge: string;
+    formationFee: number;
+    einFee: number;
+    operatingAgreementFee: number;
+    raRenewal: number;
+    href: string;
+    review: string;
+    initials: string;
+  }
+
+  interface CalcData {
+    states: CalcState[];
+    providers: CalcProvider[];
+  }
+
+  const dataElement = document.getElementById('calc-data');
+  const stateSelect = document.getElementById('calc-state') as HTMLSelectElement | null;
+  const raToggle = document.getElementById('calc-ra') as HTMLInputElement | null;
+  const einToggle = document.getElementById('calc-ein') as HTMLInputElement | null;
+  const results = document.getElementById('calc-results');
+  const title = document.getElementById('calc-title');
+  const live = document.getElementById('calc-live');
+  const stateFee = document.getElementById('calc-state-fee');
+  const stateAnnual = document.getElementById('calc-state-annual');
+  const stateLink = document.getElementById('calc-state-link') as HTMLAnchorElement | null;
+
+  function money(value: number): string {
+    const hasCents = Math.round(value * 100) % 100 !== 0;
+    return `$${value.toLocaleString('en-US', {
+      minimumFractionDigits: hasCents ? 2 : 0,
+      maximumFractionDigits: 2,
+    })}`;
+  }
+
+  function arrowIcon(): string {
+    return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
+  }
+
+  function render(): void {
+    if (!dataElement || !stateSelect || !raToggle || !einToggle || !results) return;
+
+    let data: CalcData;
+    try {
+      data = JSON.parse(dataElement.textContent ?? '{}') as CalcData;
+    } catch {
+      return;
+    }
+
+    const state = data.states.find((item) => item.slug === stateSelect.value) ?? data.states[0];
+    if (!state) return;
+
+    const withAgent = raToggle.checked;
+    const withEin = einToggle.checked;
+
+    const rows = data.providers.map((provider) => {
+      const addOns = withEin
+        ? provider.einFee + provider.operatingAgreementFee
+        : 0;
+      const total = provider.formationFee + state.filingFee + addOns;
+      const annual = state.annualReportFee + (withAgent ? provider.raRenewal : 0);
+      return { provider, total, annual, addOns };
+    });
+
+    const lowest = Math.min(...rows.map((row) => row.total));
+
+    results.innerHTML = rows
+      .map(({ provider, total, annual, addOns }) => {
+        const breakdown = [
+          `Service ${money(provider.formationFee)}`,
+          `State ${money(state.filingFee)}`,
+          withEin ? `EIN & OA ${money(addOns)}` : 'No EIN/OA add-ons',
+        ]
+          .map((item) => `<span>${item}</span>`)
+          .join('<span aria-hidden="true">·</span>');
+
+        return `
+          <div class="rounded-xl border border-line bg-surface p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex min-w-0 items-center gap-3">
+                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-accent-soft text-xs font-bold text-accent">${provider.initials}</span>
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-semibold text-ink">${provider.name}</p>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] font-semibold text-accent">${provider.badge}</span>
+                    ${total === lowest ? '<span class="badge badge-success text-[9px]">Lowest total</span>' : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="shrink-0 text-right">
+                <p class="text-[9px] font-semibold uppercase tracking-wider text-muted">First year</p>
+                <p class="text-xl font-bold leading-tight tracking-tight tabular-nums text-ink">${money(total)}</p>
+              </div>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted">${breakdown}</div>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+              <p class="text-[11px] text-muted">${state.annualFrequency === 'Biennial' ? 'Report year' : 'Year 2+'}: <strong class="font-semibold text-ink">${money(annual)}</strong>${state.annualFrequency === 'Biennial' ? ' ' : '/yr '}<span class="text-[10px]">(state${withAgent ? ' + agent' : ''})</span></p>
+              <div class="flex items-center gap-2">
+                <a href="${provider.href}" class="btn btn-primary btn-sm" rel="sponsored nofollow noopener" target="_blank" data-affiliate="${provider.id}">Visit ${provider.shortName}${arrowIcon()}</a>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    if (title) title.textContent = `Estimated first-year cost in ${state.name}`;
+    if (stateFee) stateFee.textContent = money(state.filingFee);
+    if (stateAnnual) stateAnnual.textContent = `${money(state.annualReportFee)} · ${state.annualFrequency}`;
+    if (stateLink) {
+      stateLink.href = `/states/${state.slug}/`;
+      stateLink.firstChild?.replaceWith(`Read the ${state.name} LLC guide`);
+    }
+    if (live) {
+      live.textContent = `Showing estimates for ${state.name}. Lowest first-year total is ${money(lowest)}.`;
+    }
+  }
+
+  const requested = new URLSearchParams(window.location.search).get('state');
+  if (requested && stateSelect) {
+    const exists = Array.from(stateSelect.options).some((option) => option.value === requested);
+    if (exists) stateSelect.value = requested;
+  }
+
+  stateSelect?.addEventListener('change', render);
+  raToggle?.addEventListener('change', render);
+  einToggle?.addEventListener('change', render);
+
+  render();
+</script>

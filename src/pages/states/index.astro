@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import StatesTable from '../../components/StatesTable.astro';
+import FAQSection from '../../components/FAQSection.astro';
+import CTABand from '../../components/CTABand.astro';
+import Icon from '../../components/Icon.astro';
+import { states, stateCount } from '../../data/states';
+import { formatCurrency } from '../../lib/format';
+import { breadcrumbSchema, faqSchema, webPageSchema } from '../../lib/schema';
+
+const title = 'LLC Filing Fees by State (2026) — Compare All 50 States | FoundersLLC';
+const description =
+  'Compare 2026 LLC filing fees, annual report costs, processing times, and income tax rules for all 50 states and Washington, DC. Official fees, no signup.';
+
+const averageFee = Math.round(
+  states.reduce((total, state) => total + state.filingFee, 0) / states.length,
+);
+const noIncomeTax = states.filter((state) => state.stateIncomeTax === 'None').length;
+const cheapest = states.reduce((min, state) => (state.filingFee < min.filingFee ? state : min));
+const highestAnnual = states.reduce((max, state) =>
+  state.annualReportFee > max.annualReportFee ? state : max,
+);
+
+const faqs = [
+  {
+    question: 'Are LLC filing fees the same in every state?',
+    answer:
+      'No. Standard online filing fees range from $35 in Montana to $500 in Massachusetts. Annual maintenance costs vary even more: some states charge no annual report fee, while California requires an $800 minimum franchise tax and Delaware charges a $300 annual franchise tax.',
+  },
+  {
+    question: 'Which state has the cheapest LLC filing fee?',
+    answer:
+      'Montana has the lowest standard filing fee at $35, followed by Kentucky at $40 and Arkansas at $45. If you care about long-term cost rather than day-one cost, New Mexico, Missouri, Mississippi, Ohio, and Arizona have no annual report fee.',
+  },
+  {
+    question: 'Do I have to form my LLC in the state where I live?',
+    answer:
+      'You can form in any state, but if you operate or hire employees in another state you will likely need to register as a foreign LLC there too. That means two sets of fees and two registered agent requirements. For most local businesses, forming in your home state is the simplest and cheapest path.',
+  },
+  {
+    question: 'What is the best state to form an LLC for privacy?',
+    answer:
+      'Wyoming and New Mexico are popular privacy-friendly states because they do not require member names in the public formation filing and have low annual costs. No state offers complete anonymity: a registered agent with a physical address is still required, and banks, payment processors, and the IRS will know who owns the company.',
+  },
+  {
+    question: 'How current are these state fees?',
+    answer:
+      'Every fee in this directory was verified in December 2026 against the official state filing agency. Legislatures change fees and report deadlines, sometimes with little notice. Always confirm the final amount on the official state website before submitting your articles of organization.',
+  },
+];
+
+const schema = [
+  webPageSchema({
+    name: title,
+    description,
+    path: '/states/',
+    type: 'CollectionPage',
+  }),
+  breadcrumbSchema([{ name: 'State Guides', path: '/states/' }]),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/states/"
+  schema={schema}
+  imageAlt="LLC filing fees for all 50 US states compared"
+>
+  <PageHero
+    eyebrow="State directory"
+    title="LLC filing fees and requirements by state"
+    description="Every US jurisdiction in one place. Compare filing fees, recurring annual costs, processing times, and income tax treatment — then open a full formation guide for your state."
+    breadcrumbs={[{ name: 'State Guides', path: '/states/' }]}
+  >
+    <div slot="meta">
+      <span class="inline-flex items-center gap-1.5">
+        <Icon name="map-pin" size={13} />
+        {stateCount} jurisdictions
+      </span>
+    </div>
+  </PageHero>
+
+  <section class="section-tight">
+    <div class="container-page">
+      <dl class="grid grid-cols-2 gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:grid-cols-4 sm:p-6">
+        <div>
+          <dt class="stat-label">Average filing fee</dt>
+          <dd class="stat-value mt-1.5">{formatCurrency(averageFee)}</dd>
+        </div>
+        <div>
+          <dt class="stat-label">Lowest filing fee</dt>
+          <dd class="stat-value mt-1.5">{formatCurrency(cheapest.filingFee)}</dd>
+          <dd class="mt-1 text-xs text-muted">{cheapest.name}</dd>
+        </div>
+        <div>
+          <dt class="stat-label">No state income tax</dt>
+          <dd class="stat-value mt-1.5">{noIncomeTax}</dd>
+          <dd class="mt-1 text-xs text-muted">jurisdictions</dd>
+        </div>
+        <div>
+          <dt class="stat-label">Highest annual fee</dt>
+          <dd class="stat-value mt-1.5">{formatCurrency(highestAnnual.annualReportFee)}</dd>
+          <dd class="mt-1 text-xs text-muted">{highestAnnual.name}</dd>
+        </div>
+      </dl>
+
+      <div class="mt-8">
+        <StatesTable />
+      </div>
+
+      <p class="mt-3 text-[10px] leading-relaxed text-muted">
+        Filing fees shown are standard online Articles of Organization fees. Annual fees represent the
+        annual or biennial report, franchise tax, or minimum privilege tax. Some states charge
+        additional statement, publication, or business license fees that are described in each guide.
+        Last verified December 2026.
+      </p>
+    </div>
+  </section>
+
+  <section class="section border-y border-line bg-surface-2/50">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <div>
+          <p class="eyebrow">Beyond the filing fee</p>
+          <h2 class="section-title mt-3">Three costs the fee table does not show</h2>
+          <p class="section-lead mt-4">
+            The cheapest filing fee is not always the cheapest LLC. These are the line items that
+            surprise founders in year one or year two.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2.5">
+            <a href="/#calculator" class="btn btn-primary btn-sm">
+              Model your total cost
+              <Icon name="calculator" size={14} />
+            </a>
+            <a href="/guides/wyoming-vs-delaware-llc/" class="btn btn-secondary btn-sm">
+              Wyoming vs. Delaware
+            </a>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex gap-4 rounded-2xl border border-line bg-surface p-5">
+            <span class="icon-tile shrink-0"><Icon name="alert" size={18} /></span>
+            <div>
+              <h3 class="text-sm font-semibold text-ink">Franchise taxes and minimums</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                California's $800 minimum franchise tax applies even if the LLC earns nothing.
+                Delaware's $300 annual franchise tax and Nevada's $350 annual list plus license are
+                similar traps for founders who form there for prestige alone.
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-4 rounded-2xl border border-line bg-surface p-5">
+            <span class="icon-tile shrink-0"><Icon name="file-text" size={18} /></span>
+            <div>
+              <h3 class="text-sm font-semibold text-ink">New York publication requirement</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                New York LLCs formed in New York City and several counties must publish a notice in
+                two newspapers for six weeks. The cost can exceed $1,000, and it is separate from the
+                $200 state filing fee.
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-4 rounded-2xl border border-line bg-surface p-5">
+            <span class="icon-tile shrink-0"><Icon name="calendar" size={18} /></span>
+            <div>
+              <h3 class="text-sm font-semibold text-ink">Annual deadlines and penalties</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                Florida's annual report is due May 1 and penalties start immediately. Delaware's
+                franchise tax is due March 1. Missing a report can dissolve your LLC administratively
+                or trigger reinstatement fees that dwarf the original filing.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-page">
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="card p-6">
+          <span class="icon-tile"><Icon name="building" size={19} /></span>
+          <h2 class="mt-4 text-base font-semibold text-ink">Forming in your home state</h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            The right default for local service businesses, agencies, restaurants, and anyone with a
+            physical presence. You file once, appoint a local registered agent, and avoid foreign
+            qualification filings.
+          </p>
+          <a href="/states/" class="link mt-4 inline-block text-sm">Pick your state →</a>
+        </div>
+        <div class="card p-6">
+          <span class="icon-tile"><Icon name="shield" size={19} /></span>
+          <h2 class="mt-4 text-base font-semibold text-ink">Wyoming or New Mexico</h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            Low annual fees, no state income tax, and privacy-friendly filings make these popular
+            holding or e-commerce states. They are not a substitute for registering where you
+            actually operate.
+          </p>
+          <a href="/states/wyoming/" class="link mt-4 inline-block text-sm">Wyoming guide →</a>
+        </div>
+        <div class="card p-6">
+          <span class="icon-tile"><Icon name="trending-up" size={19} /></span>
+          <h2 class="mt-4 text-base font-semibold text-ink">Delaware for venture capital</h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            If you plan to raise institutional money or issue stock options, Delaware's predictable
+            corporate law can be worth the $300 annual franchise tax and higher legal costs.
+          </p>
+          <a href="/states/delaware/" class="link mt-4 inline-block text-sm">Delaware guide →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FAQSection
+    items={faqs}
+    eyebrow="State fees"
+    title="Questions about choosing a state"
+    description="A quick primer before you compare the table above. For a deeper decision framework, read our Wyoming vs. Delaware guide."
+    id="states-faq"
+  />
+
+  <CTABand
+    title="See your real first-year cost"
+    description="Select your state in our free calculator to compare the three providers we recommend, including registered agent renewals and optional EIN add-ons."
+    secondaryHref="/guides/wyoming-vs-delaware-llc/"
+    secondaryLabel="Wyoming vs. Delaware"
+  />
+</BaseLayout>

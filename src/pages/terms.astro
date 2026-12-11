@@ -1,0 +1,200 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CTABand from '../components/CTABand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../lib/site';
+import { breadcrumbSchema, webPageSchema } from '../lib/schema';
+
+const pageTitle = 'Terms of Use | FoundersLLC';
+const description =
+  'The terms that govern use of FoundersLLC: educational content only, no legal or tax advice, affiliate relationships, intellectual property, disclaimers, and limitation of liability.';
+const path = '/terms/';
+
+const schema = [
+  webPageSchema({
+    name: pageTitle,
+    description,
+    path,
+    type: 'WebPage',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Terms of Use', path },
+  ]),
+];
+---
+
+<BaseLayout title={pageTitle} description={description} path={path} schema={schema}>
+  <PageHero
+    eyebrow="Legal"
+    title="Terms of use"
+    description="These terms govern your access to FoundersLLC. By using the site, you agree to them. If you do not agree, please do not use the site."
+    breadcrumbs={[{ name: 'Terms of Use', path }]}
+  >
+    <div slot="meta">
+      <span>Effective December 11, 2026</span>
+    </div>
+  </PageHero>
+
+  <section class="section-tight">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
+        <article class="article max-w-none">
+          <h2>1. Acceptance of these terms</h2>
+          <p>
+            These Terms of Use (“Terms”) are an agreement between you and FoundersLLC regarding your use
+            of <a href={site.url}>foundersllc.online</a> and any related content, tools, or pages
+            (collectively, the “Site”). By accessing or using the Site, you accept these Terms and our
+            {' '}<a href="/privacy-policy/">Privacy Policy</a>.
+          </p>
+
+          <h2>2. Educational content only — not legal, tax, or financial advice</h2>
+          <p>
+            FoundersLLC is an independent comparison and educational platform. We are not a law firm, CPA
+            firm, registered agent, or financial advisory firm. Nothing on the Site is legal, tax,
+            accounting, investment, or insurance advice, and nothing creates an attorney-client,
+            accountant-client, or fiduciary relationship.
+          </p>
+          <p>
+            Articles, comparisons, calculators, checklists, and state guides are general information.
+            They may not reflect your specific facts, state, industry, entity structure, or tax
+            situation. Before making a decision with legal or tax consequences, consult a licensed
+            professional in your jurisdiction.
+          </p>
+
+          <h2>3. No guarantee of accuracy or outcomes</h2>
+          <p>
+            We work to keep state fees, processing times, and provider pricing current, but laws and
+            prices change. We do not guarantee that any information is complete, accurate, or up to date,
+            or that a provider will approve your application, process a filing on time, or deliver a
+            particular result. Always confirm fees and requirements with the official state agency and
+            the provider.
+          </p>
+
+          <h2>4. Affiliate relationships</h2>
+          <p>
+            The Site contains affiliate links. We may earn a commission when you purchase a service
+            through those links, at no additional cost to you. Affiliate compensation does not change our
+            editorial ratings or rankings. See our
+            {' '}<a href="/affiliate-disclosure/">affiliate disclosure</a> for details.
+          </p>
+
+          <h2>5. Permitted use</h2>
+          <p>
+            You may access and use the Site for personal, non-commercial research. You may share links
+            and short excerpts for commentary or educational purposes with attribution. You may not:
+          </p>
+          <ul>
+            <li>Copy, republish, or redistribute substantial portions of the Site without written permission.</li>
+            <li>Use automated tools to scrape or harvest content at scale.</li>
+            <li>Interfere with the Site’s security, availability, or integrity.</li>
+            <li>Use the Site for unlawful, fraudulent, or misleading purposes.</li>
+            <li>Remove copyright, trademark, or attribution notices.</li>
+          </ul>
+
+          <h2>6. Intellectual property</h2>
+          <p>
+            The Site’s text, design, layout, graphics, comparisons, and original data are owned by
+            FoundersLLC or used with permission and are protected by copyright and other intellectual
+            property laws. Third-party names, logos, and trademarks belong to their respective owners and
+            are used for identification and comparison only. Their use does not imply endorsement,
+            partnership, or sponsorship beyond disclosed affiliate relationships.
+          </p>
+
+          <h2>7. Third-party websites and services</h2>
+          <p>
+            The Site links to third-party websites, including state agencies, the IRS, formation
+            services, and software providers. We do not control those sites and are not responsible for
+            their content, terms, privacy practices, pricing, or availability. Your interactions with a
+            third party are governed by that party’s agreements.
+          </p>
+
+          <h2>8. Disclaimers</h2>
+          <p>
+            The Site is provided on an “as is” and “as available” basis. To the fullest extent permitted
+            by law, FoundersLLC disclaims all warranties, express or implied, including warranties of
+            merchantability, fitness for a particular purpose, non-infringement, accuracy, and
+            uninterrupted availability. Some jurisdictions do not allow the exclusion of certain
+            warranties, so parts of this section may not apply to you.
+          </p>
+
+          <h2>9. Limitation of liability</h2>
+          <p>
+            To the fullest extent permitted by law, FoundersLLC and its contributors will not be liable
+            for any indirect, incidental, special, consequential, exemplary, or punitive damages, or for
+            lost profits, lost revenue, lost data, business interruption, or the cost of substitute
+            services, arising out of or related to your use of the Site. Our total liability for any
+            claim arising from the Site will not exceed one hundred US dollars ($100).
+          </p>
+
+          <h2>10. Indemnification</h2>
+          <p>
+            You agree to indemnify and hold harmless FoundersLLC and its contributors from claims,
+            damages, liabilities, and expenses (including reasonable legal fees) arising from your
+            violation of these Terms, your misuse of the Site, or your violation of any law or
+            third-party right.
+          </p>
+
+          <h2>11. Changes and availability</h2>
+          <p>
+            We may modify, suspend, or discontinue any part of the Site at any time, including content,
+            tools, and affiliate relationships. We may update these Terms by posting a revised version
+            with a new effective date. Continued use after an update means you accept the revised Terms.
+          </p>
+
+          <h2>12. Governing law and disputes</h2>
+          <p>
+            These Terms are governed by the laws of the United States and the state in which FoundersLLC
+            is organized, without regard to conflict-of-law principles. Any dispute that cannot be
+            resolved informally will be brought in the state or federal courts with jurisdiction over
+            that location, and you consent to their jurisdiction. Nothing in this section limits
+            mandatory consumer protections available in your place of residence.
+          </p>
+
+          <h2>13. Severability and entire agreement</h2>
+          <p>
+            If any provision of these Terms is found unenforceable, the remaining provisions will remain
+            in effect. These Terms, together with the Privacy Policy and affiliate disclosure, are the
+            entire agreement between you and FoundersLLC regarding the Site.
+          </p>
+
+          <h2>14. Contact</h2>
+          <p>
+            Questions about these Terms:
+            {' '}<a href={`mailto:${site.email}`}>{site.email}</a>. We are not able to provide legal
+            advice or review your entity documents.
+          </p>
+        </article>
+
+        <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Key points</h2>
+            <ul class="mt-3 space-y-2.5 text-xs text-muted">
+              <li class="flex gap-2"><Icon name="scale" size={14} class="mt-0.5 shrink-0 text-accent" />We are not a law firm or CPA firm.</li>
+              <li class="flex gap-2"><Icon name="info" size={14} class="mt-0.5 shrink-0 text-accent" />Fees and laws change; verify before filing.</li>
+              <li class="flex gap-2"><Icon name="dollar" size={14} class="mt-0.5 shrink-0 text-accent" />Affiliate links may earn a commission.</li>
+              <li class="flex gap-2"><Icon name="shield" size={14} class="mt-0.5 shrink-0 text-accent" />Content is protected by copyright.</li>
+            </ul>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Related pages</h2>
+            <ul class="mt-2 space-y-2 text-xs">
+              <li><a href="/privacy-policy/" class="link">Privacy policy</a></li>
+              <li><a href="/affiliate-disclosure/" class="link">Affiliate disclosure</a></li>
+              <li><a href="/about/" class="link">About FoundersLLC</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    title="Use the research, make your own call"
+    description="Our tools are free and un-gated. Verify the numbers, compare the trade-offs, and consult a professional when the stakes are high."
+    secondaryHref="/about/"
+    secondaryLabel="How we work"
+  />
+</BaseLayout>

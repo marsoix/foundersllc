@@ -1,0 +1,54 @@
+---
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FaqItem[];
+  title?: string;
+  eyebrow?: string;
+  description?: string;
+  id?: string;
+}
+
+const {
+  items,
+  title = 'Frequently asked questions',
+  eyebrow = 'Answers',
+  description,
+  id = 'faq',
+} = Astro.props;
+---
+
+<section id={id} class="section" aria-labelledby={`${id}-title`}>
+  <div class="container-page">
+    <div class="grid gap-8 lg:grid-cols-[0.8fr_1.4fr] lg:gap-14">
+      <div>
+        <p class="eyebrow">{eyebrow}</p>
+        <h2 id={`${id}-title`} class="section-title mt-3">{title}</h2>
+        {description && <p class="section-lead mt-3">{description}</p>}
+        <div class="mt-6 hidden rounded-2xl border border-line bg-surface p-5 lg:block">
+          <p class="text-sm font-semibold text-ink">Still weighing your options?</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">
+            Run the numbers for your state, or read our full methodology and provider reviews.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <a href="/#calculator" class="btn btn-secondary btn-sm">Cost calculator</a>
+            <a href="/guides/best-llc-services/" class="btn btn-ghost btn-sm">Compare services</a>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-2.5">
+        {items.map((item) => (
+          <details class="faq-item" name={id}>
+            <summary>{item.question}</summary>
+            <div class="faq-body">
+              <p>{item.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

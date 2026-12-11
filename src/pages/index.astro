@@ -1,0 +1,518 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ComparisonTable from '../components/ComparisonTable.astro';
+import LLCCalculator from '../components/LLCCalculator.astro';
+import LaunchCard from '../components/LaunchCard.astro';
+import StateCard from '../components/StateCard.astro';
+import GuideCard from '../components/GuideCard.astro';
+import FAQSection from '../components/FAQSection.astro';
+import CTABand from '../components/CTABand.astro';
+import Icon from '../components/Icon.astro';
+import RatingBadge from '../components/RatingBadge.astro';
+import {
+  editorChoice,
+  storePick,
+  topLlcProviders,
+  websitePick,
+} from '../data/affiliates';
+import { popularStates, stateCount } from '../data/states';
+import { faqSchema, webPageSchema } from '../lib/schema';
+import { formatCurrency } from '../lib/format';
+
+const title = 'FoundersLLC — Form Your US LLC & Launch Your Business Right';
+const description =
+  'Independent 2026 comparisons of the best LLC formation services, transparent state filing fees for all 50 states, and a free first-year cost calculator.';
+
+const faqs = [
+  {
+    question: 'How much does it cost to form an LLC in 2026?',
+    answer:
+      'State filing fees range from about $35 in Montana to $500 in Massachusetts. A formation service adds $0 to $200, and most providers bundle one year of registered agent service. A realistic first-year budget for a Wyoming LLC is roughly $139 with Northwest or $300 with Registered Agents Inc., including the $100 state fee.',
+  },
+  {
+    question: 'Which LLC formation service is best for most founders?',
+    answer:
+      'Registered Agents Inc. is our editor’s choice for privacy, nationwide filings, and transparent renewal pricing. Northwest Registered Agent is the better fit if you want US-based human support and a slower, low-pressure checkout. Bizee is the cheapest option on day one with a $0 formation fee, but its registered agent renewal is $119 per year.',
+  },
+  {
+    question: 'Do I need a registered agent for my LLC?',
+    answer:
+      'Yes. Every state requires an LLC to maintain a registered agent with a physical street address in that state to receive legal and tax documents. You can act as your own agent, but that puts your home address on public records and makes you responsible for accepting service of process during business hours.',
+  },
+  {
+    question: 'Can non-US residents form a US LLC?',
+    answer:
+      'Yes. There is no citizenship or residency requirement to own a US LLC, and you do not need a US visa or a US address to form one. Non-residents typically need a registered agent, an EIN from the IRS, and a US business bank account or a fintech alternative such as Mercury, Wise, or Relay.',
+  },
+  {
+    question: 'Should I form my LLC in Wyoming or Delaware?',
+    answer:
+      'Choose Wyoming if you want low annual fees ($60), no state income tax, and strong privacy for a bootstrapped or e-commerce business. Choose Delaware if you plan to raise venture capital, issue stock options, or work with institutional investors who expect Delaware corporate law. Our Wyoming vs. Delaware guide breaks down both paths.',
+  },
+  {
+    question: 'Do I need an EIN to open a business bank account?',
+    answer:
+      'Almost always, yes. Banks and fintech platforms use the EIN to identify your business for tax reporting. You can apply for an EIN directly with the IRS for free, or pay a formation provider $50 to $70 for assisted filing. Single-member LLCs without employees can sometimes use a Social Security number, but an EIN is still the cleaner choice.',
+  },
+  {
+    question: 'What is the cheapest state to form an LLC?',
+    answer:
+      'Montana has the lowest filing fee at $35, followed by Kentucky at $40 and Arkansas at $45. For long-term maintenance, New Mexico, Missouri, Mississippi, Ohio, and Arizona charge no annual report fee. Wyoming and New Mexico are the most popular low-cost, privacy-friendly choices for non-residents.',
+  },
+  {
+    question: 'Do I need a website for my LLC?',
+    answer:
+      'A website is not a legal requirement to form or maintain an LLC, but it is essential for credibility, customer acquisition, and many payment processors. Weblium is our pick for service businesses that need a polished site in an afternoon; Shopify is the better fit if you sell physical or digital products.',
+  },
+];
+
+const guides = [
+  {
+    href: '/guides/best-llc-services/',
+    title: 'Best LLC Formation Services of 2026',
+    description:
+      'Our full head-to-head review of Registered Agents Inc., Northwest, and Bizee — pricing, privacy, support, and hidden renewal costs.',
+    icon: 'scale',
+    tag: 'Comparison',
+    readTime: '14 min read',
+  },
+  {
+    href: '/guides/wyoming-vs-delaware-llc/',
+    title: 'Wyoming vs. Delaware LLC',
+    description:
+      'Which state actually protects your business and your cap table? A practical decision framework for US and non-US founders.',
+    icon: 'map-pin',
+    tag: 'State strategy',
+    readTime: '11 min read',
+  },
+  {
+    href: '/guides/llc-for-ecommerce-shopify/',
+    title: 'How to Form an LLC for Shopify & E-Commerce',
+    description:
+      'The complete formation, EIN, payments, and sales-tax playbook for product brands selling on Shopify and Amazon FBA.',
+    icon: 'shopping-cart',
+    tag: 'E-commerce',
+    readTime: '12 min read',
+  },
+  {
+    href: '/guides/post-llc-checklist/',
+    title: 'The Post-LLC Launch Checklist',
+    description:
+      'Everything that happens after approval: EIN, operating agreement, bank account, website, insurance, and your compliance calendar.',
+    icon: 'badge-check',
+    tag: 'Checklist',
+    readTime: '9 min read',
+  },
+];
+
+const schema = [
+  webPageSchema({
+    name: title,
+    description,
+    path: '/',
+    type: 'WebPage',
+  }),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/"
+  schema={schema}
+  imageAlt="FoundersLLC — US LLC formation services and state fees compared"
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container-page grid gap-12 py-14 md:py-20 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-10">
+      <div class="animate-rise">
+        <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-[11px] font-medium text-muted shadow-sm backdrop-blur">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full rounded-full bg-success opacity-40"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-success"></span>
+          </span>
+          Updated December 2026 · {stateCount} jurisdictions reviewed
+        </p>
+
+        <h1 class="mt-5 text-[2.45rem] font-bold leading-[1.06] tracking-[-0.04em] text-ink sm:text-[3.35rem] lg:text-[3.6rem]">
+          Form Your US LLC &amp;{' '}
+          <span class="gradient-text">Launch Your Business Right</span>
+        </h1>
+
+        <p class="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-muted sm:text-lg">
+          Compare vetted formation services, calculate your exact first-year state fees, and
+          launch a compliant business — without the upsell maze or the $800 surprise.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="#compare" class="btn btn-primary btn-lg">
+            Compare the top 3
+            <Icon name="arrow-right" size={17} />
+          </a>
+          <a href="#calculator" class="btn btn-secondary btn-lg">
+            <Icon name="calculator" size={17} />
+            Calculate state fees
+          </a>
+        </div>
+
+        <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
+          <li class="inline-flex items-center gap-1.5">
+            <Icon name="check" size={14} class="text-success" />
+            Independent editorial ratings
+          </li>
+          <li class="inline-flex items-center gap-1.5">
+            <Icon name="check" size={14} class="text-success" />
+            2026 fees verified
+          </li>
+          <li class="inline-flex items-center gap-1.5">
+            <Icon name="check" size={14} class="text-success" />
+            No email required
+          </li>
+        </ul>
+      </div>
+
+      <div class="relative mx-auto w-full max-w-md animate-rise animate-rise-2 lg:mx-0 lg:ml-auto">
+        <div class="absolute -top-5 right-2 z-10 hidden rotate-2 rounded-xl border border-line bg-surface px-4 py-3 shadow-[var(--shadow-md)] sm:block">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
+              <Icon name="badge-check" size={16} />
+            </span>
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Editor’s choice</p>
+              <p class="text-xs font-semibold text-ink">{editorChoice.name}</p>
+            </div>
+            <RatingBadge rating={editorChoice.rating} size="sm" />
+          </div>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-2 px-5 py-4">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-xs font-bold text-ink">
+                WY
+              </span>
+              <div>
+                <p class="text-sm font-semibold text-ink">Wyoming LLC</p>
+                <p class="text-[11px] text-muted">Year-one cost snapshot</p>
+              </div>
+            </div>
+            <span class="badge badge-success">No income tax</span>
+          </div>
+
+          <div class="p-5">
+            <dl class="space-y-3 text-sm">
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-muted">State filing fee</dt>
+                <dd class="font-semibold tabular-nums text-ink">$100</dd>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-muted">Northwest base package</dt>
+                <dd class="font-semibold tabular-nums text-ink">$39</dd>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-muted">Registered agent (year 1)</dt>
+                <dd class="font-semibold text-success">Included</dd>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-muted">Annual report (year 2)</dt>
+                <dd class="font-semibold tabular-nums text-ink">
+                  {formatCurrency(60)}
+                  <span class="text-xs font-normal text-muted">/ yr</span>
+                </dd>
+              </div>
+            </dl>
+
+            <div class="mt-4 flex items-end justify-between gap-4 border-t border-line pt-4">
+              <div>
+                <p class="stat-label">Estimated first year</p>
+                <p class="mt-1 text-3xl font-bold tracking-tight tabular-nums text-ink">$139</p>
+              </div>
+              <p class="text-right text-[10px] leading-snug text-muted">
+                Example: Northwest<br />+ Wyoming filing fee
+              </p>
+            </div>
+
+            <a href="/states/wyoming/" class="btn btn-secondary mt-4 w-full">
+              See the Wyoming guide
+              <Icon name="arrow-right" size={15} />
+            </a>
+            <p class="mt-2 text-center text-[10px] text-muted">
+              Registered agent renewal: $125/yr from year two.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface/80 px-4 py-3 backdrop-blur">
+          <p class="inline-flex items-center gap-2 text-[11px] text-muted">
+            <Icon name="shield" size={14} class="text-accent" />
+            Privacy-first picks, not paid placements
+          </p>
+          <a href="/guides/best-llc-services/" class="text-[11px] font-semibold text-accent hover:underline">
+            Methodology
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="border-y border-line bg-surface">
+    <div class="container-page grid grid-cols-2 divide-line py-6 md:grid-cols-4 md:divide-x">
+      <div class="px-2 py-3 text-center md:py-1">
+        <p class="stat-value">{stateCount}</p>
+        <p class="stat-label mt-1">States &amp; DC covered</p>
+      </div>
+      <div class="px-2 py-3 text-center md:py-1">
+        <p class="stat-value">5</p>
+        <p class="stat-label mt-1">Vetted partners</p>
+      </div>
+      <div class="px-2 py-3 text-center md:py-1">
+        <p class="stat-value">2026</p>
+        <p class="stat-label mt-1">Fees verified</p>
+      </div>
+      <div class="px-2 py-3 text-center md:py-1">
+        <p class="stat-value">0</p>
+        <p class="stat-label mt-1">Paid rankings</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section id="compare" class="section" aria-labelledby="compare-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="LLC formation services"
+        title="The three services worth your money"
+        lead="We compare pricing, privacy defaults, support quality, and checkout pressure. These are the only formation services we recommend for most new LLCs."
+        id="compare-title"
+      >
+        <a slot="actions" href="/guides/best-llc-services/" class="btn btn-secondary btn-sm">
+          Full comparison
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </SectionHead>
+
+      <div class="mt-8">
+        <ComparisonTable providers={topLlcProviders} />
+      </div>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        <div class="flex gap-3 rounded-xl border border-line bg-surface p-4">
+          <span class="icon-tile">
+            <Icon name="dollar" size={18} />
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-ink">Transparent pricing</p>
+            <p class="mt-1 text-xs leading-relaxed text-muted">
+              We show renewal costs and add-ons, not just the teaser price.
+            </p>
+          </div>
+        </div>
+        <div class="flex gap-3 rounded-xl border border-line bg-surface p-4">
+          <span class="icon-tile">
+            <Icon name="shield" size={18} />
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-ink">Privacy by default</p>
+            <p class="mt-1 text-xs leading-relaxed text-muted">
+              Your home address should not become a permanent public record.
+            </p>
+          </div>
+        </div>
+        <div class="flex gap-3 rounded-xl border border-line bg-surface p-4">
+          <span class="icon-tile">
+            <Icon name="users" size={18} />
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-ink">Support that answers</p>
+            <p class="mt-1 text-xs leading-relaxed text-muted">
+              US-based humans beat chatbots when the state rejects your filing.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-4 text-[10px] leading-relaxed text-muted">
+        FoundersLLC may earn a commission from links on this page. Compensation does not affect our
+        ratings, rankings, or the prices you pay. See our
+        <a href="/affiliate-disclosure/" class="underline underline-offset-2 hover:text-accent">affiliate disclosure</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Calculator -->
+  <div class="border-y border-line bg-surface-2/50">
+    <LLCCalculator />
+  </div>
+
+  <!-- Launch stack -->
+  <section class="section" aria-labelledby="launch-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="After formation"
+        title="Your post-LLC launch stack"
+        lead="A compliant LLC is step one. These are the two tools we recommend for getting a credible online presence live this week — without hiring an agency."
+        id="launch-title"
+      >
+        <a slot="actions" href="/guides/post-llc-checklist/" class="btn btn-secondary btn-sm">
+          Post-LLC checklist
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </SectionHead>
+
+      <div class="mt-8 grid gap-5 lg:grid-cols-2">
+        <LaunchCard
+          provider={websitePick}
+          useCase="For consultants, agencies, and local service businesses"
+          category="Website builder"
+          priceLabel="Free plan / pro from"
+        />
+        <LaunchCard
+          provider={storePick}
+          useCase="For physical products, digital goods, and DTC brands"
+          category="E-commerce"
+          priceLabel="Trial from"
+        />
+      </div>
+
+      <div class="mt-5 flex flex-col items-start justify-between gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
+        <p class="inline-flex items-start gap-2.5 text-xs leading-relaxed text-muted">
+          <Icon name="info" size={15} class="mt-0.5 shrink-0 text-accent" />
+          Selling services and products? Start with one clear offer, one domain, and one checkout.
+          You can add channels after your first ten customers.
+        </p>
+        <a href="/guides/llc-for-ecommerce-shopify/" class="shrink-0 text-xs font-semibold text-accent hover:underline">
+          E-commerce playbook →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- States -->
+  <section class="section border-y border-line bg-surface-2/50" aria-labelledby="states-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="State guides"
+        title="The most popular states for founders"
+        lead="State fees, annual requirements, and the trade-offs that actually matter. Every guide is updated for 2026."
+        id="states-title"
+      >
+        <a slot="actions" href="/states/" class="btn btn-secondary btn-sm">
+          All {stateCount} jurisdictions
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </SectionHead>
+
+      <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {popularStates.map((state) => <StateCard state={state} />)}
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <span class="text-xs text-muted">Also popular:</span>
+        <a href="/states/montana/" class="chip hover:border-accent hover:text-accent">Montana — $35 filing</a>
+        <a href="/states/south-dakota/" class="chip hover:border-accent hover:text-accent">South Dakota — no income tax</a>
+        <a href="/states/washington/" class="chip hover:border-accent hover:text-accent">Washington — no income tax</a>
+        <a href="/states/ohio/" class="chip hover:border-accent hover:text-accent">Ohio — no annual report</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guides -->
+  <section class="section" aria-labelledby="guides-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Pillar guides"
+        title="Make the right decision the first time"
+        lead="Long-form, source-linked guides for the decisions that are expensive to undo."
+        id="guides-title"
+      >
+        <a slot="actions" href="/guides/" class="btn btn-secondary btn-sm">
+          All guides
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </SectionHead>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {guides.map((guide) => <GuideCard {...guide} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Methodology / trust -->
+  <section class="section border-t border-line bg-surface" aria-labelledby="trust-title">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <div>
+          <p class="eyebrow">Editorial standards</p>
+          <h2 id="trust-title" class="section-title mt-3">
+            Independent by design, not by disclaimer
+          </h2>
+          <p class="section-lead mt-4">
+            FoundersLLC exists to make formation costs legible. We do not sell LLCs, prepare legal
+            documents, or take a position on where you should incorporate before we understand your
+            business.
+          </p>
+          <a href="/about/" class="btn btn-secondary mt-6">
+            How we work
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex gap-4 rounded-2xl border border-line bg-surface-2 p-5">
+            <span class="icon-tile shrink-0">
+              <Icon name="search" size={19} />
+            </span>
+            <div>
+              <h3 class="text-sm font-semibold text-ink">Fees checked against official sources</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                Every state filing and annual fee is verified against the Secretary of State or
+                equivalent agency, then re-checked before each update. We link to the official
+                filing office on every state page.
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-4 rounded-2xl border border-line bg-surface-2 p-5">
+            <span class="icon-tile shrink-0">
+              <Icon name="scale" size={19} />
+            </span>
+            <div>
+              <h3 class="text-sm font-semibold text-ink">One scoring rubric, applied consistently</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                Pricing transparency, privacy, support, ease of use, and upsell pressure carry
+                fixed weights. No provider can buy a higher score or a better badge.
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-4 rounded-2xl border border-line bg-surface-2 p-5">
+            <span class="icon-tile shrink-0">
+              <Icon name="eye" size={19} />
+            </span>
+            <div>
+              <h3 class="text-sm font-semibold text-ink">Affiliate links, clearly labelled</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                We may earn a commission when you buy through our links. That is how the site is
+                funded — and why we can keep every comparison free and un-gated.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FAQSection
+    items={faqs}
+    eyebrow="LLC questions"
+    title="Answers before you file"
+    description="The questions founders ask us most often. If you are deciding between states, start with the calculator above."
+    id="faq"
+  />
+
+  <CTABand
+    title="Ready to file with confidence?"
+    description="Compare the three services we trust, see your exact state fee, and launch with a clear budget instead of a checkout surprise."
+  />
+</BaseLayout>

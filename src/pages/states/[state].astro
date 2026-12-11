@@ -1,0 +1,637 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProviderCard from '../../components/ProviderCard.astro';
+import FAQSection from '../../components/FAQSection.astro';
+import CTABand from '../../components/CTABand.astro';
+import Icon from '../../components/Icon.astro';
+import RatingBadge from '../../components/RatingBadge.astro';
+import { popularStates, states, type StateRecord } from '../../data/states';
+import { topLlcProviders } from '../../data/affiliates';
+import {
+  affiliatePath,
+  formatCurrency,
+  providerAnnualTotal,
+  providerFirstYearTotal,
+  providerStateTotal,
+} from '../../lib/format';
+import { articleSchema, breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+interface Props {
+  state: StateRecord;
+}
+
+export function getStaticPaths() {
+  return states.map((state) => ({
+    params: { state: state.slug },
+    props: { state },
+  }));
+}
+
+const { state } = Astro.props;
+
+const pageTitle = `How to Form an LLC in ${state.name} (2026 Fees, Timeline & Best Services)`;
+const description = `Forming an LLC in ${state.name} costs ${formatCurrency(state.filingFee)} in 2026. Compare annual fees, processing times, income tax rules, and the best LLC services for ${state.name} founders.`;
+const path = `/states/${state.slug}/`;
+
+const providerRows = topLlcProviders.map((provider) => ({
+  provider,
+  firstYear: providerStateTotal(provider, state),
+  firstYearWithAddOns: providerFirstYearTotal(provider, state, true),
+  yearTwo: providerAnnualTotal(provider, state, true),
+  href: affiliatePath(provider.affiliateUrl),
+}));
+
+const lowestRow = providerRows.reduce((min, row) => (row.firstYear < min.firstYear ? row : min));
+const lowestFirstYear = Math.min(...providerRows.map((row) => row.firstYear));
+const highestFirstYear = Math.max(...providerRows.map((row) => row.firstYear));
+
+const annualDisplay =
+  state.annualReportFee === 0
+    ? state.annualFrequency === 'None'
+      ? 'None'
+      : '$0 report'
+    : formatCurrency(state.annualReportFee);
+
+const annualNote =
+  state.annualFrequency === 'None'
+    ? 'No recurring state report'
+    : `${state.annualFrequency} · due each ${state.annualFrequency === 'Biennial' ? 'two years' : 'year'}`;
+
+const taxAnswer =
+  state.stateIncomeTax === 'None'
+    ? `${state.name} does not impose a personal income tax, so single-member LLC profits are generally taxed only at the federal level and in states where you actually operate. Sales tax, local licenses, and federal self-employment tax can still apply.`
+    : `${state.name} uses a ${state.stateIncomeTax.toLowerCase()} personal income tax. A single-member LLC is a disregarded entity by default, so profits flow to your personal return and are taxed at ${state.name} rates. Multi-member LLCs file partnership returns. Ask a CPA about nexus and sourcing before your first profitable year.`;
+
+const stateNotes: Record<string, string[]> = {
+  california: [
+    'California charges an $800 minimum franchise tax every year, even at $0 revenue. The first payment is generally due by the 15th day of the fourth month after formation.',
+    'File a Statement of Information ($20) within 90 days of formation and every two years after that. Missing it triggers a $250 penalty.',
+  ],
+  delaware: [
+    'Delaware LLCs pay a $300 annual franchise tax by March 1. There is no annual report, but missing the tax triggers penalties and interest.',
+    'Delaware does not impose a state sales tax, which is helpful for software and digital products sold nationwide.',
+  ],
+  wyoming: [
+    'Wyoming’s annual report is due on the first day of the anniversary month of formation, with a $60 minimum fee.',
+    'Wyoming has no state income tax and does not require member names on the public formation filing, which is why non-residents like it.',
+  ],
+  'new-york': [
+    'LLCs formed in New York City and several counties must publish a formation notice in two newspapers for six weeks. Budget $500–$1,500 depending on the county.',
+    'New York charges a $9 biennial statement rather than an annual report. The publication requirement is separate and must be completed within 120 days.',
+  ],
+  nevada: [
+    'Nevada’s real first-year cost is about $425: $75 formation, a $150 initial list, and a $200 state business license.',
+    'The annual list and business license renew each year, so budget roughly $350 annually on top of registered agent fees.',
+  ],
+  texas: [
+    'Texas has no state income tax, but the franchise tax applies to LLCs above the no-tax-due threshold (currently $2.47 million in annual revenue).',
+    'There is no annual report, but most LLCs must file a Public Information Report with the franchise tax return each year.',
+  ],
+  florida: [
+    'Florida’s annual report is due May 1. The fee is $138.75 and late filings immediately incur a $400 penalty.',
+    'Florida has no personal income tax, which makes it attractive for remote founders — but you still need to register where you actually operate.',
+  ],
+  'new-mexico': [
+    'New Mexico LLCs have no annual report and no franchise tax, so ongoing state costs can be $0 before registered agent fees.',
+    'New Mexico does levy a progressive income tax. A missing annual report is not the same thing as a tax-free state.',
+  ],
+  massachusetts: [
+    'Massachusetts charges a $500 annual report every year on top of the $500 filing fee — the highest routine LLC maintenance cost in the country.',
+    'The state also imposes a 4% surtax on income above $1 million, so model your total tax burden before forming.',
+  ],
+  washington: [
+    'Washington has no personal income tax but does impose a business & occupation (B&O) gross receipts tax on most LLCs.',
+    'The $60 annual report is due by the last day of the month before your anniversary month.',
+  ],
+  'district-of-columbia': [
+    'DC requires a $300 biennial report every two years and charges $99 for online LLC formation.',
+    'DC’s income tax is progressive. If you are based in DC, budget for local business licensing and franchise taxes in addition to the filing fee.',
+  ],
+  alabama: [
+    'Alabama’s business privilege tax starts at $50 and scales with revenue, so the annual cost can exceed the $50 minimum.',
+  ],
+  'north-carolina': [
+    'North Carolina’s annual report costs $200 and is due by April 15. Missing it can lead to administrative dissolution.',
+  ],
+  maryland: [
+    'Maryland’s $300 annual report is due by April 15. Many LLCs must also file a personal property return.',
+  ],
+  tennessee: [
+    'Tennessee’s annual report minimum is $300, due by April 1. The state has no tax on wages but does tax some business income.',
+  ],
+  'south-carolina': [
+    'South Carolina requires an annual report but does not charge a filing fee for it.',
+  ],
+  ohio: [
+    'Ohio does not require an annual report, so the state fee is effectively one-time unless you amend your registration.',
+  ],
+  'new-hampshire': [
+    'New Hampshire has no tax on wage income, but a 3% tax on interest and dividends may apply to some LLC members.',
+  ],
+};
+
+const notes =
+  stateNotes[state.slug] ??
+  [
+    state.annualFrequency === 'None'
+      ? `${state.name} does not require a recurring annual report, so your main ongoing cost is registered agent service and any local licenses.`
+      : `File your ${state.name} ${state.annualFrequency.toLowerCase()} report on time. Late filings can trigger penalties or administrative dissolution.`,
+    `Check city and county business licenses, sales tax permits, and zoning rules before you sign a lease or hire your first employee in ${state.name}.`,
+  ];
+
+const faqs = [
+  {
+    question: `How much does it cost to form an LLC in ${state.name}?`,
+    answer: `The standard online filing fee for ${state.name} Articles of Organization is ${formatCurrency(state.filingFee)}. If you use a formation service, add ${formatCurrency(lowestRow.provider.pricing.formationFee)} to ${formatCurrency(200)} for the service package. A realistic first-year total is ${formatCurrency(lowestRow.firstYear)} with ${lowestRow.provider.name} (state fee included), before optional EIN and operating agreement add-ons.`,
+  },
+  {
+    question: `What is the annual fee for an LLC in ${state.name}?`,
+    answer:
+      state.annualFrequency === 'None'
+        ? `${state.name} does not require a recurring LLC annual report, so there is no annual state filing fee. You will still pay registered agent renewal if you use a professional service, plus any franchise or local business taxes that apply.`
+        : `Expect ${formatCurrency(state.annualReportFee)} ${state.annualFrequency.toLowerCase()} for the ${state.name} LLC report or franchise requirement. Registered agent service is separate and typically renews for $95 to $125 per year.`,
+  },
+  {
+    question: `How long does it take to get an LLC approved in ${state.name}?`,
+    answer: `Standard online processing in ${state.name} is currently ${state.processingTime}. Many filings are approved faster, and most states offer expedited review for an additional fee. Formation services typically file the same business day and forward the approved documents by email.`,
+  },
+  {
+    question: `Do I need to live in ${state.name} to form an LLC there?`,
+    answer: `No. ${state.name} does not require owners to be residents or US citizens. However, if you operate, hire, or hold property in another state, you may need to register as a foreign LLC there and pay that state's fees too. A registered agent with a physical ${state.name} address is required.`,
+  },
+  {
+    question: `Do I need a registered agent for a ${state.name} LLC?`,
+    answer: `Yes. Every ${state.name} LLC must maintain a registered agent with a physical street address in ${state.name} to receive legal documents and official state mail. You can serve as your own agent, but a professional registered agent keeps your home address off public records and is included free for the first year with all three services we recommend.`,
+  },
+  {
+    question: `How are ${state.name} LLCs taxed?`,
+    answer: taxAnswer,
+  },
+  {
+    question: `Is ${state.name} a good state to form an LLC?`,
+    answer: `${state.highlight} ${state.name} is a strong fit for ${state.bestFor.toLowerCase()}. If you live and operate elsewhere, compare the cost of forming at home versus registering as a foreign LLC in ${state.name} before committing.`,
+  },
+];
+
+const schema = [
+  articleSchema({
+    headline: pageTitle,
+    description,
+    path,
+    datePublished: '2026-11-01',
+    dateModified: '2026-12-11',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'State Guides', path: '/states/' },
+    { name: state.name, path },
+  ]),
+  faqSchema(faqs),
+];
+
+const relatedStates = popularStates.filter((item) => item.slug !== state.slug).slice(0, 6);
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  path={path}
+  schema={schema}
+  exactTitle
+  imageAlt={`How to form an LLC in ${state.name} — 2026 fees and timeline`}
+>
+  <PageHero
+    eyebrow={`${state.name} LLC guide`}
+    title={`How to Form an LLC in ${state.name}`}
+    description={`Forming an LLC in ${state.name} starts with a ${formatCurrency(state.filingFee)} filing fee to the ${state.agency}. Here is the full 2026 cost, timeline, tax picture, and the formation services we recommend.`}
+    breadcrumbs={[
+      { name: 'State Guides', path: '/states/' },
+      { name: state.name, path },
+    ]}
+  >
+    <div slot="meta">
+      <span class="inline-flex items-center gap-1.5">
+        <Icon name="building" size={13} />
+        {state.agency}
+      </span>
+    </div>
+  </PageHero>
+
+  <!-- Key stats -->
+  <section class="section-tight">
+    <div class="container-page">
+      <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="card p-4 sm:p-5">
+          <dt class="flex items-center justify-between gap-2">
+            <span class="stat-label">Filing fee</span>
+            <Icon name="dollar" size={16} class="text-accent" />
+          </dt>
+          <dd class="stat-value mt-2">{formatCurrency(state.filingFee)}</dd>
+          <dd class="mt-1 text-[11px] text-muted">Articles of Organization</dd>
+        </div>
+        <div class="card p-4 sm:p-5">
+          <dt class="flex items-center justify-between gap-2">
+            <span class="stat-label">Annual fee</span>
+            <Icon name="refresh" size={16} class="text-accent" />
+          </dt>
+          <dd class="stat-value mt-2">{annualDisplay}</dd>
+          <dd class="mt-1 text-[11px] text-muted">{annualNote}</dd>
+        </div>
+        <div class="card p-4 sm:p-5">
+          <dt class="flex items-center justify-between gap-2">
+            <span class="stat-label">Processing</span>
+            <Icon name="clock" size={16} class="text-accent" />
+          </dt>
+          <dd class="mt-2 text-[1.15rem] font-bold leading-tight tracking-tight text-ink sm:text-xl">
+            {state.processingTime}
+          </dd>
+          <dd class="mt-1 text-[11px] text-muted">Standard online filing</dd>
+        </div>
+        <div class="card p-4 sm:p-5">
+          <dt class="flex items-center justify-between gap-2">
+            <span class="stat-label">Income tax</span>
+            <Icon name="trending-up" size={16} class="text-accent" />
+          </dt>
+          <dd class="stat-value mt-2">{state.stateIncomeTax}</dd>
+          <dd class="mt-1 text-[11px] text-muted">Personal income tax</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Cost + fee breakdown -->
+  <section class="section pt-0">
+    <div class="container-page">
+      <div class="grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:gap-12">
+        <article class="article max-w-none">
+          <h2>How much does it cost to form an LLC in {state.name}?</h2>
+          <p>
+            The State of {state.name} charges <strong>{formatCurrency(state.filingFee)}</strong> to
+            file standard Articles of Organization online. That fee goes directly to the
+            {' '}<a href={state.officialUrl} target="_blank" rel="noopener">{state.agency}</a> and is
+            the same whether you file yourself or use a service.
+          </p>
+          <p>
+            Budget separately for ongoing compliance:{' '}
+            {state.annualFrequency === 'None'
+              ? `the state does not require a recurring LLC annual report, so your annual cost is mainly registered agent service and any local licenses`
+              : `the ${state.annualFrequency.toLowerCase()} requirement costs ${formatCurrency(state.annualReportFee)}`}.
+            Professional registered agent service renews for roughly $95–$125 per year, and optional
+            EIN or operating agreement add-ons can add $50–$140 in year one.
+          </p>
+          <p>{state.highlight}</p>
+
+          <h2>Is {state.name} a good state for your LLC?</h2>
+          <p>
+            {state.name} is a good fit for <strong>{state.bestFor.toLowerCase()}</strong>. The state
+            offers a {state.stateIncomeTax.toLowerCase()} income tax structure and standard
+            processing of {state.processingTime.toLowerCase()}.
+          </p>
+          <p>
+            Forming in {state.name} only makes sense if you actually operate there — or if you have a
+            specific reason to hold a remote LLC in the state. Otherwise you may need to register as
+            a foreign LLC in your home state and pay two sets of fees. Read our
+            {' '}<a href="/guides/wyoming-vs-delaware-llc/">Wyoming vs. Delaware guide</a> if you are
+            comparing low-cost holding states.
+          </p>
+
+          <div class="mt-6 rounded-xl border border-line bg-surface-2 p-5">
+            <p class="text-sm font-semibold text-ink">Bottom line</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">
+              A bare-minimum {state.name} LLC costs {formatCurrency(state.filingFee)} to file and
+              {' '}{state.annualFrequency === 'None' ? 'nothing recurring at the state level' : `${formatCurrency(state.annualReportFee)} ${state.annualFrequency.toLowerCase()}`}.
+              A managed formation with a registered agent typically lands between
+              {' '}{formatCurrency(lowestFirstYear)} and
+              {' '}{formatCurrency(highestFirstYear)} in year one.
+            </p>
+          </div>
+        </article>
+
+        <aside class="lg:sticky lg:top-24 lg:self-start">
+          <div class="card p-5">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-base font-semibold text-ink">2026 {state.name} fee breakdown</h2>
+              <span class="badge">Verified</span>
+            </div>
+            <dl class="mt-4 divide-y divide-line text-sm">
+              <div class="flex items-center justify-between gap-4 py-2.5">
+                <dt class="text-muted">State filing fee</dt>
+                <dd class="font-semibold tabular-nums text-ink">{formatCurrency(state.filingFee)}</dd>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-2.5">
+                <dt class="text-muted">{state.annualFrequency === 'None' ? 'Annual report' : `${state.annualFrequency} requirement`}</dt>
+                <dd class="text-right font-semibold tabular-nums text-ink">
+                  {state.annualReportFee === 0 ? 'No fee' : formatCurrency(state.annualReportFee)}
+                </dd>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-2.5">
+                <dt class="text-muted">Processing time</dt>
+                <dd class="text-right font-medium text-ink">{state.processingTime}</dd>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-2.5">
+                <dt class="text-muted">State income tax</dt>
+                <dd class="font-medium text-ink">{state.stateIncomeTax}</dd>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-2.5">
+                <dt class="text-muted">Registered agent</dt>
+                <dd class="font-medium text-ink">Required</dd>
+              </div>
+            </dl>
+
+            <div class="mt-4 rounded-xl border border-line bg-surface-2 p-3.5">
+              <p class="stat-label">Lowest formation total</p>
+              <p class="mt-1 text-2xl font-bold tracking-tight tabular-nums text-ink">
+                {formatCurrency(lowestRow.firstYear)}
+              </p>
+              <p class="mt-1 text-[10px] leading-snug text-muted">
+                {lowestRow.provider.name} — {formatCurrency(state.filingFee)} state fee +{' '}
+                {formatCurrency(lowestRow.provider.pricing.formationFee)} service. Registered agent
+                included for year one. Annual report and franchise taxes are separate.
+              </p>
+            </div>
+
+            <a href="#providers" class="btn btn-primary mt-4 w-full">
+              Compare {state.abbreviation} services
+              <Icon name="arrow-right" size={15} />
+            </a>
+            <a
+              href={state.officialUrl}
+              target="_blank"
+              rel="noopener"
+              class="mt-3 inline-flex w-full items-center justify-center gap-1.5 text-xs font-medium text-muted transition hover:text-accent"
+            >
+              Official {state.agency} site
+              <Icon name="external" size={13} />
+            </a>
+          </div>
+
+          <p class="mt-3 flex items-start gap-2 px-1 text-[10px] leading-relaxed text-muted">
+            <Icon name="info" size={13} class="mt-0.5 shrink-0 text-accent" />
+            Fees verified December 2026. State legislatures can change filing and report fees at any
+            time — confirm the final amount with the state before submitting.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps -->
+  <section class="section border-y border-line bg-surface-2/50" aria-labelledby="steps-title">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Step by step</p>
+        <h2 id="steps-title" class="section-title mt-3">How to form an LLC in {state.name}</h2>
+        <p class="section-lead mt-3">
+          Five steps, in order. You can complete the first four in a single afternoon, and a
+          formation service will handle steps one through three for you.
+        </p>
+      </div>
+
+      <ol class="mt-8 space-y-4">
+        <li class="flex gap-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-accent">1</span>
+          <div class="card flex-1 p-5">
+            <h3 class="text-base font-semibold text-ink">Check name availability</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">
+              Search the {state.agency} business registry for your preferred name. Your legal name
+              must include “LLC” or “Limited Liability Company” and cannot duplicate an existing
+              entity. Have a second and third choice ready; most rejections are name conflicts.
+            </p>
+            <a href={state.officialUrl} target="_blank" rel="noopener" class="link mt-3 inline-flex items-center gap-1 text-sm">
+              Search the {state.name} registry
+              <Icon name="external" size={13} />
+            </a>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-accent">2</span>
+          <div class="card flex-1 p-5">
+            <h3 class="text-base font-semibold text-ink">Appoint a {state.name} registered agent</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">
+              Every {state.name} LLC needs a registered agent with a physical street address in the
+              state. A professional agent keeps your home address off public records and receives
+              service of process on your behalf. All three services below include the first year.
+            </p>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-accent">3</span>
+          <div class="card flex-1 p-5">
+            <h3 class="text-base font-semibold text-ink">File the Articles of Organization</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">
+              Submit your formation documents online with the {state.agency} and pay the{' '}
+              {formatCurrency(state.filingFee)} filing fee. Standard processing is{' '}
+              {state.processingTime.toLowerCase()}; most agencies offer expedited review for an
+              additional fee. You will receive a stamped approval and a state entity number.
+            </p>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-accent">4</span>
+          <div class="card flex-1 p-5">
+            <h3 class="text-base font-semibold text-ink">Draft an operating agreement &amp; get an EIN</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">
+              A written operating agreement sets ownership percentages, voting rules, and what
+              happens when a member leaves. {state.name} may not require you to file it, but banks
+              and investors will ask for it. Then apply for an EIN directly with the IRS for free —
+              you need it for banking, payroll, and taxes.
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a href="https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online" target="_blank" rel="noopener" class="chip hover:border-accent hover:text-accent">
+                IRS EIN application
+                <Icon name="external" size={11} />
+              </a>
+              <a href="/guides/post-llc-checklist/" class="chip hover:border-accent hover:text-accent">
+                Post-LLC checklist
+              </a>
+            </div>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-accent">5</span>
+          <div class="card flex-1 p-5">
+            <h3 class="text-base font-semibold text-ink">Launch your website or store</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">
+              Open a business bank account, then get a credible online presence live. Use Weblium for
+              a service website or Shopify if you sell products. Add your annual report deadline and
+              any state tax registrations to your calendar before your first customer arrives.
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a href="/guides/post-llc-checklist/" class="chip hover:border-accent hover:text-accent">
+                Launch checklist
+              </a>
+              <a href="/states/" class="chip hover:border-accent hover:text-accent">
+                Compare another state
+              </a>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Providers -->
+  <section id="providers" class="section" aria-labelledby="providers-title">
+    <div class="container-page">
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <p class="eyebrow">Recommended services</p>
+          <h2 id="providers-title" class="section-title mt-3">
+            Best LLC formation services for {state.name}
+          </h2>
+          <p class="section-lead mt-3">
+            First-year totals below include each provider’s base package and the{' '}
+            {formatCurrency(state.filingFee)} {state.name} filing fee. All three include one year of
+            registered agent service.
+          </p>
+        </div>
+        <a href="/guides/best-llc-services/" class="btn btn-secondary btn-sm shrink-0">
+          Full comparison
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-4 lg:grid-cols-3">
+        {providerRows.map((row) => (
+          <ProviderCard provider={row.provider} state={state} showCons={false} />
+        ))}
+      </div>
+
+      <div class="mt-7 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="data-table min-w-[720px]">
+            <caption class="sr-only">Year-one and year-two costs for LLC services in {state.name}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col">Year one</th>
+                <th scope="col">With EIN &amp; operating agreement</th>
+                <th scope="col">Recurring with agent</th>
+                <th scope="col">Editor score</th>
+                <th scope="col"><span class="sr-only">Visit</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {providerRows.map((row) => (
+                <tr>
+                  <th scope="row" class="px-4 py-3 text-left">
+                    <span class="font-semibold text-ink">{row.provider.name}</span>
+                    <span class="mt-0.5 block text-[10px] font-normal text-muted">{row.provider.badge}</span>
+                  </th>
+                  <td class="whitespace-nowrap font-semibold tabular-nums text-ink">
+                    {formatCurrency(row.firstYear)}
+                  </td>
+                  <td class="whitespace-nowrap tabular-nums text-muted">
+                    {formatCurrency(row.firstYearWithAddOns)}
+                  </td>
+                  <td class="whitespace-nowrap tabular-nums text-muted">
+                    {formatCurrency(row.yearTwo)}{state.annualFrequency === 'Biennial' ? '' : <span class="text-[10px]">/yr</span>}
+                  </td>
+                  <td><RatingBadge rating={row.provider.rating} size="sm" /></td>
+                  <td>
+                    <a
+                      href={row.href}
+                      class="btn btn-primary btn-sm whitespace-nowrap"
+                      rel="sponsored nofollow noopener"
+                      target="_blank"
+                      data-affiliate={row.provider.id}
+                    >
+                      Visit
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="border-t border-line bg-surface-2 px-4 py-2.5 text-[10px] leading-snug text-muted">
+          Recurring estimates include the {state.name} report or franchise fee plus registered agent
+          renewal. In biennial states the report-year cost applies when the report is due, while the
+          agent renews every year. Franchise taxes above the state minimum, local licenses, and
+          publication fees are excluded. Prices verified December 2026.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Local rules -->
+  <section class="section border-y border-line bg-surface-2/50" aria-labelledby="rules-title">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div>
+          <p class="eyebrow">Local rules</p>
+          <h2 id="rules-title" class="section-title mt-3">
+            What to watch after you file in {state.name}
+          </h2>
+          <p class="section-lead mt-4">
+            {state.name} is manageable, but a few state-specific rules catch founders off guard.
+            Put these on your compliance calendar before your first sale.
+          </p>
+          <a href="/#calculator" class="btn btn-secondary mt-6">
+            Model your {state.name} costs
+            <Icon name="calculator" size={15} />
+          </a>
+        </div>
+
+        <div class="space-y-3">
+          {notes.map((note) => (
+            <div class="flex gap-3 rounded-2xl border border-line bg-surface p-5">
+              <Icon name="badge-check" size={18} class="mt-0.5 shrink-0 text-accent" />
+              <p class="text-sm leading-relaxed text-muted">{note}</p>
+            </div>
+          ))}
+          <div class="flex gap-3 rounded-2xl border border-line bg-surface p-5">
+            <Icon name="scale" size={18} class="mt-0.5 shrink-0 text-accent" />
+            <p class="text-sm leading-relaxed text-muted">
+              This is general information, not legal or tax advice. Confirm entity classification,
+              nexus, and sales tax obligations with a CPA or attorney licensed in {state.name}.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FAQSection
+    items={faqs}
+    eyebrow={`${state.name} FAQ`}
+    title={`Forming an LLC in ${state.name}: common questions`}
+    description={`Quick answers about ${state.name} fees, processing, taxes, and registered agent requirements.`}
+    id={`${state.slug}-faq`}
+  />
+
+  <!-- Related states -->
+  <section class="border-t border-line bg-surface">
+    <div class="container-page py-8">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-ink">Compare other states</h2>
+          <p class="mt-1 text-xs text-muted">
+            Looking beyond {state.name}? These states are popular with founders for good reason.
+          </p>
+        </div>
+        <a href="/states/" class="text-xs font-semibold text-accent hover:underline">
+          All {states.length} jurisdictions →
+        </a>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {relatedStates.map((related) => (
+          <a href={`/states/${related.slug}/`} class="chip hover:border-accent hover:text-accent">
+            {related.name}
+            <span class="text-muted">· {formatCurrency(related.filingFee)}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    title={`Ready to file your ${state.name} LLC?`}
+    description={`Compare the three services we trust for ${state.name}, or run your exact first-year cost including registered agent renewals and EIN add-ons.`}
+    primaryHref="#providers"
+    primaryLabel={`Compare ${state.abbreviation} services`}
+    secondaryHref={`/?state=${state.slug}#calculator`}
+    secondaryLabel={`${state.name} cost calculator`}
+  />
+</BaseLayout>

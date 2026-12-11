@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CTABand from '../components/CTABand.astro';
+import Icon from '../components/Icon.astro';
+import { stateCount } from '../data/states';
+import { site } from '../lib/site';
+import { breadcrumbSchema, webPageSchema } from '../lib/schema';
+
+const pageTitle = 'About FoundersLLC — Independent LLC Research | FoundersLLC';
+const description =
+  'FoundersLLC is an independent comparison and educational platform for US founders. Learn how we research state fees, score formation services, and make money.';
+const path = '/about/';
+
+const principles = [
+  {
+    title: 'Fees first, marketing second',
+    body: 'Every state guide leads with the actual filing fee, annual requirement, and processing time. We do not hide the $800 franchise tax in paragraph nine.',
+    icon: 'dollar',
+  },
+  {
+    title: 'No paid rankings',
+    body: 'A provider cannot buy a badge, a score, or a higher position. Affiliate commissions fund the site but never determine the outcome of a comparison.',
+    icon: 'scale',
+  },
+  {
+    title: 'Primary sources',
+    body: 'State fees are checked against the official Secretary of State, corporation commission, or equivalent agency. Provider pricing is checked against public pricing pages.',
+    icon: 'search',
+  },
+  {
+    title: 'Plain English',
+    body: 'We write for founders, not lawyers. If a rule is complicated, we say so, explain the risk, and point you to a professional when the stakes are high.',
+    icon: 'book',
+  },
+];
+
+const process = [
+  {
+    step: '01',
+    title: 'Collect the official numbers',
+    body: 'We start with the state agency’s published filing fee, annual report fee, frequency, and processing time. No secondary source is treated as final.',
+  },
+  {
+    step: '02',
+    title: 'Model the real cost',
+    body: 'We add the service package, first-year registered agent inclusion, renewals, EIN add-ons, and known franchise taxes so the comparison reflects year one and year two.',
+  },
+  {
+    step: '03',
+    title: 'Score against a fixed rubric',
+    body: 'Pricing transparency (30%), privacy (25%), support (20%), ease of use (15%), and upsell pressure (10%). The same weights apply to every provider.',
+  },
+  {
+    step: '04',
+    title: 'Re-check before publishing',
+    body: 'Fees and pricing change. We re-verify the data before each update cycle and flag the “last verified” date on state pages and comparisons.',
+  },
+];
+
+const schema = [
+  webPageSchema({
+    name: pageTitle,
+    description,
+    path,
+    type: 'WebPage',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'About', path },
+  ]),
+];
+---
+
+<BaseLayout title={pageTitle} description={description} path={path} schema={schema}>
+  <PageHero
+    eyebrow="About us"
+    title="Independent research for founders who are tired of upsells"
+    description="FoundersLLC compares the services and state fees that stand between an idea and a compliant business. We are not a law firm, a CPA firm, or a registered agent — and we do not want to be."
+    breadcrumbs={[{ name: 'About', path }]}
+  >
+    <div slot="meta">
+      <span class="inline-flex items-center gap-1.5">
+        <Icon name="map-pin" size={13} />
+        United States
+      </span>
+    </div>
+  </PageHero>
+
+  <section class="section-tight">
+    <div class="container-page">
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="card p-5">
+          <p class="stat-value">{stateCount}</p>
+          <p class="mt-1 text-sm font-medium text-ink">State guides</p>
+          <p class="mt-1 text-xs text-muted">Every US state plus Washington, DC.</p>
+        </div>
+        <div class="card p-5">
+          <p class="stat-value">5</p>
+          <p class="mt-1 text-sm font-medium text-ink">Vetted partners</p>
+          <p class="mt-1 text-xs text-muted">Three formation services, two launch tools.</p>
+        </div>
+        <div class="card p-5">
+          <p class="stat-value">2026</p>
+          <p class="mt-1 text-sm font-medium text-ink">Current data</p>
+          <p class="mt-1 text-xs text-muted">Fees verified {site.updatedLabel}.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pt-0">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+        <article class="article max-w-none">
+          <h2>Why FoundersLLC exists</h2>
+          <p>
+            Forming an LLC should be one of the clearest transactions in business. Instead, founders
+            encounter teaser prices, pre-checked upsells, confusing registered agent renewals, and
+            state fee tables that omit the $800 franchise tax waiting in year one.
+          </p>
+          <p>
+            FoundersLLC was built to fix the information problem. We publish the full cost, explain the
+            trade-offs, and recommend only the services we would use ourselves. If a provider is cheap
+            on day one but expensive in year two, we say so. If a state is popular for the wrong
+            reasons, we say that too.
+          </p>
+          <p>
+            We launched in 2026 as an independent research desk. Our coverage is deliberately narrow:
+            US LLC formation, state fees, registered agent service, and the tools that help a new
+            business launch. We do not cover every business topic, and we do not pretend to.
+          </p>
+
+          <h2>How we make money</h2>
+          <p>
+            FoundersLLC is reader-supported. When you buy a service through one of our links, we may
+            earn a commission at no additional cost to you. That commission funds the research,
+            writing, and maintenance of the site.
+          </p>
+          <p>
+            Commissions do not affect our ratings, rankings, or the facts we report. Providers cannot
+            pay for a higher score, a badge, or a specific position in a table. We label affiliate
+            links and explain the model on our
+            {' '}<a href="/affiliate-disclosure/">affiliate disclosure page</a>.
+          </p>
+
+          <h2>What we are not</h2>
+          <p>
+            We are not a law firm, CPA firm, registered agent, or financial advisor. We do not form
+            LLCs, prepare legal documents, file taxes, or provide personalized legal, tax, or
+            investment advice. Information on this site is general and educational.
+          </p>
+          <p>
+            Entity choice, state tax nexus, and venture financing are fact-specific. When a decision
+            could expose you to meaningful legal or tax risk, hire a licensed professional in your
+            jurisdiction. We will keep pointing you to the right questions.
+          </p>
+
+          <h2>Corrections and contact</h2>
+          <p>
+            State fees change, and we make mistakes. If you spot an outdated fee, an inaccurate
+            comparison, or a provider change we missed, email
+            {' '}<a href={`mailto:${site.email}`}>{site.email}</a>. We review corrections and update the
+            affected pages, usually within one business cycle.
+          </p>
+        </article>
+
+        <aside class="space-y-4">
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Our editorial promise</h2>
+            <ul class="mt-3 space-y-3">
+              {principles.map((item) => (
+                <li class="flex gap-3">
+                  <span class="icon-tile h-8 w-8 rounded-lg">
+                    <Icon name={item.icon} size={15} />
+                  </span>
+                  <div>
+                    <p class="text-xs font-semibold text-ink">{item.title}</p>
+                    <p class="mt-0.5 text-[11px] leading-relaxed text-muted">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Contact</h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">
+              Questions, corrections, or partnership inquiries:
+            </p>
+            <a href={`mailto:${site.email}`} class="btn btn-secondary btn-sm mt-3 w-full">
+              <Icon name="mail" size={14} />
+              {site.email}
+            </a>
+            <p class="mt-3 text-[10px] leading-relaxed text-muted">
+              We do not provide legal or tax advice by email. For entity-specific questions, consult a
+              licensed attorney or CPA.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-y border-line bg-surface-2/50">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Editorial process</p>
+        <h2 class="section-title mt-3">How a comparison gets published</h2>
+        <p class="section-lead mt-3">
+          Four steps, every time. The process is intentionally boring — that is how the numbers stay
+          trustworthy.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {process.map((item) => (
+          <div class="card p-5">
+            <span class="text-xs font-bold text-accent">{item.step}</span>
+            <h3 class="mt-2 text-sm font-semibold text-ink">{item.title}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    title="See how the numbers work"
+    description="Start with the state directory or model your own first-year cost. Both are free and require no account."
+    secondaryHref="/states/"
+    secondaryLabel="State directory"
+  />
+</BaseLayout>

@@ -1,0 +1,172 @@
+---
+import Icon from './Icon.astro';
+
+interface ChecklistItem {
+  id: string;
+  label: string;
+  detail?: string;
+}
+
+interface ChecklistSection {
+  title: string;
+  description?: string;
+  icon?: string;
+  items: ChecklistItem[];
+}
+
+interface Props {
+  sections: ChecklistSection[];
+  storageKey?: string;
+}
+
+const { sections, storageKey = 'fl-post-llc-checklist' } = Astro.props;
+const total = sections.reduce((sum, section) => sum + section.items.length, 0);
+---
+
+<div class="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6" data-checklist-root data-storage-key={storageKey}>
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-3">
+      <span class="icon-tile">
+        <Icon name="badge-check" size={19} />
+      </span>
+      <div>
+        <p class="text-sm font-semibold text-ink">Launch progress</p>
+        <p class="mt-0.5 text-xs text-muted">
+          <span data-checklist-count aria-live="polite">0</span> of {total} steps completed
+        </p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-sm font-bold tabular-nums text-accent" data-checklist-percent>0%</span>
+      <button
+        type="button"
+        data-checklist-reset
+        class="rounded-full border border-line px-3 py-1.5 text-[11px] font-medium text-muted transition hover:border-accent hover:text-accent"
+      >
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-4 h-2 overflow-hidden rounded-full bg-surface-3">
+    <div
+      class="h-full rounded-full bg-accent transition-[width] duration-300"
+      style="width:0%"
+      data-checklist-bar
+    ></div>
+  </div>
+  <p class="mt-2 text-[10px] text-muted" data-checklist-message aria-live="polite">
+    Progress is saved in this browser only. No account required.
+  </p>
+</div>
+
+<div class="mt-8 space-y-8">
+  {sections.map((section, sectionIndex) => (
+    <section aria-labelledby={`checklist-section-${sectionIndex}`}>
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-soft text-[11px] font-bold text-accent">
+          {sectionIndex + 1}
+        </span>
+        <div>
+          <h2 id={`checklist-section-${sectionIndex}`} class="text-base font-semibold text-ink">
+            {section.title}
+          </h2>
+          {section.description && <p class="text-xs text-muted">{section.description}</p>}
+        </div>
+      </div>
+
+      <div class="mt-3 space-y-2">
+        {section.items.map((item) => (
+          <label class="check-row" for={`check-${item.id}`}>
+            <input type="checkbox" id={`check-${item.id}`} data-check-id={item.id} />
+            <span>
+              <span class="block text-sm font-medium leading-snug text-ink">{item.label}</span>
+              {item.detail && (
+                <span class="mt-0.5 block text-xs leading-relaxed text-muted">{item.detail}</span>
+              )}
+            </span>
+          </label>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-checklist-root]');
+  const storageKey = root?.dataset.storageKey ?? 'fl-post-llc-checklist';
+  const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('[data-check-id]'));
+  const countEl = document.querySelector<HTMLElement>('[data-checklist-count]');
+  const percentEl = document.querySelector<HTMLElement>('[data-checklist-percent]');
+  const barEl = document.querySelector<HTMLElement>('[data-checklist-bar]');
+  const messageEl = document.querySelector<HTMLElement>('[data-checklist-message]');
+  const resetEl = document.querySelector<HTMLButtonElement>('[data-checklist-reset]');
+
+  const checked = new Set<string>();
+
+  try {
+    const stored = localStorage.getItem(storageKey);
+    if (stored) {
+      const parsed = JSON.parse(stored) as unknown;
+      if (Array.isArray(parsed)) {
+        parsed.forEach((value) => {
+          if (typeof value === 'string') checked.add(value);
+        });
+      }
+    }
+  } catch {
+    /* Ignore unavailable or corrupt storage. */
+  }
+
+  function update(): void {
+    const completed = boxes.filter((box) => box.checked).length;
+    const total = boxes.length;
+    const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+    if (countEl) countEl.textContent = String(completed);
+    if (percentEl) percentEl.textContent = `${percent}%`;
+    if (barEl) barEl.style.width = `${percent}%`;
+
+    if (messageEl) {
+      if (completed === 0) {
+        messageEl.textContent = 'Progress is saved in this browser only. Start with the first step — it takes two minutes.';
+      } else if (percent === 100) {
+        messageEl.textContent = 'Launch-ready. Keep annual reports, registered agent renewals, and tax deadlines on your calendar.';
+      } else {
+        messageEl.textContent = 'Progress saved in this browser. Keep going — the next step is usually the one that unblocks everything else.';
+      }
+    }
+  }
+
+  function save(): void {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(Array.from(checked)));
+    } catch {
+      /* Ignore storage failures. */
+    }
+  }
+
+  boxes.forEach((box) => {
+    const id = box.dataset.checkId;
+    if (id && checked.has(id)) box.checked = true;
+
+    box.addEventListener('change', () => {
+      if (!id) return;
+      if (box.checked) checked.add(id);
+      else checked.delete(id);
+      save();
+      update();
+    });
+  });
+
+  resetEl?.addEventListener('click', () => {
+    boxes.forEach((box) => {
+      box.checked = false;
+    });
+    checked.clear();
+    save();
+    update();
+  });
+
+  update();
+</script>

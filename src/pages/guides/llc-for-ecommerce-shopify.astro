@@ -1,0 +1,462 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import LaunchCard from '../../components/LaunchCard.astro';
+import ProviderCard from '../../components/ProviderCard.astro';
+import FAQSection from '../../components/FAQSection.astro';
+import CTABand from '../../components/CTABand.astro';
+import Icon from '../../components/Icon.astro';
+import {
+  bestSupport,
+  bestValue,
+  editorChoice,
+  storePick,
+  topLlcProviders,
+  websitePick,
+} from '../../data/affiliates';
+import { getState, states } from '../../data/states';
+import {
+  affiliatePath,
+  formatCurrency,
+  providerStateTotal,
+} from '../../lib/format';
+import { articleSchema, breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+const pageTitle = 'How to Form an LLC for Shopify, Amazon FBA & E-Commerce (2026) | FoundersLLC';
+const description =
+  'A complete 2026 guide to forming an LLC for Shopify and Amazon FBA: entity choice, state fees, EIN, business banking, sales tax, and the launch stack that gets you selling.';
+const path = '/guides/llc-for-ecommerce-shopify/';
+const wyoming = getState('wyoming') ?? states[0];
+
+const faqs = [
+  {
+    question: 'Do I need an LLC to sell on Shopify or Amazon FBA?',
+    answer:
+      'You can start as a sole proprietor, but an LLC separates your personal assets from business liabilities, gives you a professional entity for banking and payments, and makes it easier to add partners or raise money later. Most established sellers use an LLC or corporation. An LLC is usually the simplest and cheapest structure for a single-founder store.',
+  },
+  {
+    question: 'Which state should an e-commerce LLC be formed in?',
+    answer:
+      'Start with the state where you live and operate. If you have no physical presence and want low annual costs, Wyoming and New Mexico are popular. But if you hold inventory, have employees, or work from an office in another state, you may need to register there too. Sales tax nexus and franchise taxes follow your actual operations, not just your formation state.',
+  },
+  {
+    question: 'Do I need a separate business bank account for my e-commerce LLC?',
+    answer:
+      'Yes. Commingling personal and business funds weakens the liability protection an LLC is supposed to provide and makes bookkeeping painful. Open a dedicated business checking account as soon as you have your EIN and approved formation documents. Mercury, Relay, and Wise are common choices for online businesses; a traditional local bank is fine too.',
+  },
+  {
+    question: 'How do I handle sales tax as an online seller?',
+    answer:
+      'You collect sales tax in states where you have nexus. Economic nexus is commonly triggered around $100,000 in sales or 200 transactions, but thresholds vary by state and some count marketplace sales differently. Register in your home state first, then monitor Shopify Tax or a similar tool as you grow. This is general information — confirm your obligations with a CPA or sales tax service.',
+  },
+  {
+    question: 'Do I need an EIN for Shopify Payments?',
+    answer:
+      'Shopify Payments generally requires a business EIN, a registered business name, and a matching bank account. Some sole proprietors can use an SSN, but an LLC should use its EIN. Getting an EIN directly from the IRS is free and usually takes minutes online.',
+  },
+  {
+    question: 'Amazon FBA or Shopify first?',
+    answer:
+      'They solve different problems. Amazon FBA gives you demand and logistics but less control over the customer experience and brand data. Shopify gives you ownership of the storefront, margins, and customer list but requires you to drive traffic. Many brands start on Amazon for discovery and add Shopify as their branded home base; others launch DTC first and use Amazon as a second channel.',
+  },
+  {
+    question: 'How much does it cost to launch an e-commerce LLC?',
+    answer: `A lean launch can cost under $250: a Wyoming LLC filing fee of ${formatCurrency(wyoming.filingFee)}, a $0 Bizee formation package, a free Shopify trial, and a domain. A more complete setup with a professional formation service, paid Shopify plan, email, and bookkeeping typically lands between $400 and $1,000 in the first year.`,
+  },
+];
+
+const steps = [
+  {
+    title: 'Choose the entity and state',
+    body: 'For most single-founder stores, a single-member LLC taxed as a disregarded entity is the simplest structure. Form in your home state if you have inventory, employees, or a physical presence there. A Wyoming LLC can work for a remote, digital-first business, but it does not erase sales tax or foreign qualification requirements.',
+    icon: 'map-pin',
+  },
+  {
+    title: 'Pick a brand name that can scale',
+    body: 'Check the state business registry, the USPTO trademark database, the .com domain, and your handles on Shopify, Amazon, Instagram, and TikTok. A name that is available today but trademarked in your category is a future rebrand. Budget for a trademark filing once revenue is predictable.',
+    icon: 'search',
+  },
+  {
+    title: 'File your Articles of Organization',
+    body: `Use a formation service or file directly with the state. A service handles the registered agent, business address, and document delivery for a small fee. First-year totals for a Wyoming LLC start at ${formatCurrency(providerStateTotal(bestValue, wyoming))} with Bizee and ${formatCurrency(providerStateTotal(bestSupport, wyoming))} with Northwest, including the state fee.`,
+    icon: 'file-text',
+  },
+  {
+    title: 'Get an EIN and a business bank account',
+    body: 'Apply for an EIN free at IRS.gov, sign your operating agreement, and open a dedicated business bank account. Match the legal name on your formation documents exactly. If you plan to use Shopify Payments, confirm that your bank account, EIN, and store details all match before launching.',
+    icon: 'bank',
+  },
+  {
+    title: 'Build the storefront and checkout',
+    body: 'Start with one clear product collection, a mobile-first product page, real photography, shipping and return policies, and a checkout that accepts the payment methods your customers expect. Shopify is the default for product brands because the checkout converts and the app ecosystem covers reviews, email, loyalty, and fulfillment.',
+    icon: 'shopping-cart',
+  },
+  {
+    title: 'Set up sales tax and accounting',
+    body: 'Register for a sales tax permit in your home state, connect Shopify Tax or your accounting software, and track inventory and COGS from day one. Do not wait until your first $100,000 month to build a bookkeeping system. A clean chart of accounts also makes your first tax return far less expensive.',
+    icon: 'calculator',
+  },
+  {
+    title: 'Launch a brand home base',
+    body: 'Use Weblium to launch a fast brochure site for wholesale inquiries, press, and brand storytelling while Shopify handles checkout. One clear domain, one consistent brand, and a simple contact page build trust with customers and suppliers.',
+    icon: 'globe',
+  },
+];
+
+const schema = [
+  articleSchema({
+    headline: pageTitle,
+    description,
+    path,
+    datePublished: '2026-10-28',
+    dateModified: '2026-12-11',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Guides', path: '/guides/' },
+    { name: 'LLC for E-commerce', path },
+  ]),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  path={path}
+  schema={schema}
+  ogType="article"
+>
+  <PageHero
+    eyebrow="E-commerce guide"
+    title="How to form an LLC for Shopify, Amazon FBA & online stores"
+    description="The entity, state, tax, banking, and storefront decisions that matter — in the order you should make them. No jargon, no upsells, and a realistic launch budget."
+    breadcrumbs={[
+      { name: 'Guides', path: '/guides/' },
+      { name: 'LLC for E-commerce', path },
+    ]}
+  />
+
+  <!-- Quick summary -->
+  <section class="section-tight">
+    <div class="container-page">
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="card p-5">
+          <span class="icon-tile"><Icon name="building" size={18} /></span>
+          <h2 class="mt-3 text-sm font-semibold text-ink">Structure</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">
+            A single-member LLC is the default. Choose an S-corp election only after profit justifies
+            payroll and extra filings.
+          </p>
+        </div>
+        <div class="card p-5">
+          <span class="icon-tile"><Icon name="map-pin" size={18} /></span>
+          <h2 class="mt-3 text-sm font-semibold text-ink">State</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">
+            Home state if you hold inventory or have a team there. Wyoming if you are remote,
+            digital-first, and want low annual fees.
+          </p>
+        </div>
+        <div class="card p-5">
+          <span class="icon-tile"><Icon name="credit-card" size={18} /></span>
+          <h2 class="mt-3 text-sm font-semibold text-ink">Checkout</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">
+            Shopify for product checkout and fulfillment. Weblium for a fast brand site around it.
+            Match EIN, bank, and store details.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why LLC -->
+  <section class="section border-y border-line bg-surface-2/50">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
+        <article class="article max-w-none">
+          <h2>Why an LLC makes sense for an online store</h2>
+          <p>
+            An LLC creates a separate legal entity for your store. If a customer sues over a product,
+            a supplier dispute goes sideways, or a marketplace account is suspended, the LLC is the
+            business on paper — not you personally. That separation is not absolute (fraud, personal
+            guarantees, and commingled funds can pierce it), but it is a meaningful layer of protection
+            for a business that handles inventory, shipping, and customer data.
+          </p>
+          <p>
+            The operational benefits matter just as much. A business bank account, EIN, and clean
+            formation documents make it easier to open a Shopify Payments account, negotiate with
+            suppliers, sign a warehouse lease, and eventually sell the brand. Marketplaces also treat
+            registered businesses differently from sole proprietors when it comes to verification,
+            payouts, and account reviews.
+          </p>
+
+          <h2>LLC vs. sole proprietor vs. corporation</h2>
+          <p>
+            A sole proprietorship is free to start but offers no liability separation and makes it
+            harder to open business banking. A corporation (C-corp or S-corp) is generally overkill for
+            a single-founder store unless you are raising venture capital or need a formal option pool.
+            An LLC gives you liability protection, pass-through taxation, and flexible ownership with
+            far less paperwork.
+          </p>
+          <p>
+            One nuance: an LLC is taxed as a pass-through by default, which means profits can be
+            subject to self-employment tax. An S-corp election can reduce that burden once you have
+            consistent profit, but it requires payroll, a reasonable salary, and additional filings.
+            Model the numbers with a CPA before electing.
+          </p>
+
+          <h2>Which state should your e-commerce LLC be in?</h2>
+          <p>
+            The boring answer is usually right: form where you live and operate. That avoids a foreign
+            qualification filing, a second registered agent, and two sets of annual fees. If you work
+            from a home office in Texas and hold inventory in a Texas warehouse, a Texas LLC is the
+            cleanest structure.
+          </p>
+          <p>
+            Wyoming is popular for remote, digital-first sellers because the annual report is{' '}
+            {formatCurrency(wyoming.annualReportFee)}, there is no state income tax, and the state does
+            not require member names on the public filing. But Wyoming does not exempt you from sales
+            tax in states where you have nexus, and it does not eliminate the need to register where
+            you actually operate.
+          </p>
+
+          <h2>Sales tax: the part that actually gets founders in trouble</h2>
+          <p>
+            Sales tax is based on nexus, not on where you formed your LLC. Physical nexus comes from
+            offices, employees, inventory, or warehouses. Economic nexus is triggered by sales volume or
+            transaction counts, commonly around $100,000 or 200 transactions per state, though the rules
+            vary and marketplace sales may be counted differently.
+          </p>
+          <p>
+            Start by registering in your home state, then monitor your sales by state. Shopify Tax can
+            calculate and collect tax in many jurisdictions, but it does not register you, file your
+            returns, or decide whether you have nexus. Use it with a sales tax service or a CPA who
+            works with e-commerce sellers. Penalties compound quickly, and ignorance is not a defense.
+          </p>
+
+          <h2>Amazon FBA vs. Shopify: do you need both?</h2>
+          <p>
+            Amazon FBA solves demand and logistics. You ship inventory to Amazon, and Amazon handles
+            storage, picking, packing, shipping, and customer service. The trade-off is fees, less
+            customer data, and a marketplace that controls the relationship and the buy box.
+          </p>
+          <p>
+            Shopify gives you ownership: your domain, your customer list, your margins, and your brand
+            experience. You handle traffic and fulfillment, usually through a 3PL or self-shipping. Many
+            brands use Amazon for discovery and Shopify as the branded home base, then add retail
+            wholesale once the product has proof.
+          </p>
+
+          <div class="mt-6 rounded-xl border border-line bg-surface-2 p-5">
+            <p class="text-sm font-semibold text-ink">A realistic launch budget</p>
+            <ul class="mt-2 space-y-1.5 text-sm text-muted">
+              <li>Wyoming LLC filing fee: {formatCurrency(wyoming.filingFee)}</li>
+              <li>Formation service: $0 (Bizee) to $200 (Registered Agents Inc.)</li>
+              <li>EIN: $0 directly with the IRS, or $50–$70 through a provider</li>
+              <li>Domain: roughly $10–$25 per year</li>
+              <li>Shopify trial: from $1/month, then a monthly plan as you grow</li>
+              <li>Weblium brand site: free plan or $8.25/month Pro</li>
+              <li>Bookkeeping and sales tax tools: $0–$100/month depending on volume</li>
+            </ul>
+            <p class="mt-2 text-xs leading-relaxed text-muted">
+              A lean first year can land under $250. A fully managed setup typically runs $400–$1,000
+              before inventory. Inventory, ads, and fulfillment are separate.
+            </p>
+          </div>
+        </article>
+
+        <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Launch checklist</h2>
+            <ul class="mt-3 space-y-2 text-sm">
+              {[
+                'LLC filed and approved',
+                'EIN issued by the IRS',
+                'Operating agreement signed',
+                'Business bank account open',
+                'Sales tax permit in home state',
+                'Shopify Payments verified',
+                'Shipping, returns & privacy pages',
+                'Bookkeeping connected',
+              ].map((item) => (
+                <li class="flex gap-2 text-muted">
+                  <Icon name="check" size={14} class="mt-0.5 shrink-0 text-success" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <a href="/guides/post-llc-checklist/" class="btn btn-secondary mt-4 w-full">
+              Full checklist
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Formation picks</h2>
+            <div class="mt-3 space-y-2">
+              <a href={affiliatePath(editorChoice.affiliateUrl)} class="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2 p-3 text-xs font-semibold text-ink hover:border-accent" rel="sponsored nofollow noopener" target="_blank">
+                {editorChoice.name}
+                <span class="text-[10px] font-medium text-accent">{editorChoice.rating} ★</span>
+              </a>
+              <a href={affiliatePath(bestSupport.affiliateUrl)} class="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2 p-3 text-xs font-semibold text-ink hover:border-accent" rel="sponsored nofollow noopener" target="_blank">
+                {bestSupport.name}
+                <span class="text-[10px] font-medium text-accent">{bestSupport.rating} ★</span>
+              </a>
+            </div>
+            <a href="/guides/best-llc-services/" class="link mt-3 block text-center text-[11px]">
+              Compare all three →
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps -->
+  <section class="section" aria-labelledby="steps-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Step by step"
+        title="From idea to first sale"
+        lead="Seven steps, in order. Steps one through four make the business legal; five through seven make it sellable."
+        id="steps-title"
+      />
+
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        {steps.map((step, index) => (
+          <div class="card flex gap-4 p-5">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-sm font-bold text-accent">
+              {index + 1}
+            </span>
+            <div>
+              <div class="flex items-center gap-2">
+                <Icon name={step.icon} size={16} class="text-accent" />
+                <h3 class="text-sm font-semibold text-ink">{step.title}</h3>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Providers -->
+  <section class="section border-y border-line bg-surface-2/50" aria-labelledby="providers-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Recommended stack"
+        title="The tools we would use to launch"
+        lead={`First-year formation totals below include the ${formatCurrency(wyoming.filingFee)} Wyoming filing fee and one year of registered agent service.`}
+        id="providers-title"
+      >
+        <a slot="actions" href="/guides/best-llc-services/" class="btn btn-secondary btn-sm">
+          Full comparison
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </SectionHead>
+
+      <div class="mt-8 grid gap-4 lg:grid-cols-3">
+        {topLlcProviders.map((provider) => (
+          <ProviderCard provider={provider} state={wyoming} showCons={false} />
+        ))}
+      </div>
+
+      <div class="mt-5 grid gap-5 lg:grid-cols-2">
+        <LaunchCard
+          provider={storePick}
+          useCase="Your checkout, payments, fulfillment, and product catalog"
+          category="E-commerce"
+          priceLabel="Trial from"
+        />
+        <LaunchCard
+          provider={websitePick}
+          useCase="A fast brand site for wholesale, press, and storytelling"
+          category="Website builder"
+          priceLabel="Free plan / pro from"
+        />
+      </div>
+
+      <p class="mt-4 text-[10px] leading-relaxed text-muted">
+        We may earn a commission when you use these links, at no extra cost to you. Commissions do not
+        affect our recommendations. See our
+        <a href="/affiliate-disclosure/" class="underline underline-offset-2 hover:text-accent"> affiliate disclosure</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Mistakes -->
+  <section class="section" aria-labelledby="mistakes-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Avoid these"
+        title="Seven expensive e-commerce LLC mistakes"
+        lead="Most of these are fixable, but each one costs time, money, or both."
+        id="mistakes-title"
+      />
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          {
+            title: 'Forming in Wyoming while operating in California',
+            body: 'You still owe California’s $800 franchise tax and a foreign qualification filing. The Wyoming LLC adds cost without reducing tax.',
+          },
+          {
+            title: 'Using a virtual mailbox as your registered agent',
+            body: 'A registered agent must have a physical street address in the state and be available during business hours. A mailbox service may not qualify.',
+          },
+          {
+            title: 'Commingling personal and business funds',
+            body: 'Paying ads or inventory from a personal card weakens liability protection and makes bookkeeping a nightmare. Open the business account first.',
+          },
+          {
+            title: 'Ignoring economic nexus',
+            body: 'Marketplace sales and your own store can push you over a state threshold. Register and collect before penalties pile up.',
+          },
+          {
+            title: 'Choosing a name that is already trademarked',
+            body: 'State registration does not give you national trademark rights. Search the USPTO before you buy packaging and build a brand.',
+          },
+          {
+            title: 'Missing the annual report',
+            body: 'A dissolved LLC can lose its marketplace accounts and bank access. Put the deadline on a calendar and set a reminder 30 days early.',
+          },
+        ].map((mistake) => (
+          <div class="rounded-xl border border-line bg-surface p-5">
+            <div class="flex items-center gap-2">
+              <Icon name="alert" size={16} class="text-warning" />
+              <h3 class="text-sm font-semibold text-ink">{mistake.title}</h3>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-muted">{mistake.body}</p>
+          </div>
+        ))}
+        <div class="rounded-xl border border-line bg-surface-2 p-5">
+          <div class="flex items-center gap-2">
+            <Icon name="shield" size={16} class="text-accent" />
+            <h3 class="text-sm font-semibold text-ink">Get the boring stuff right</h3>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-muted">
+            A clean LLC, separate bank account, organized bookkeeping, and a sales tax plan are boring.
+            They are also the difference between a brand that scales and a tax bill that ends it.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FAQSection
+    items={faqs}
+    eyebrow="E-commerce FAQ"
+    title="LLC questions for online sellers"
+    description="Entity choice, state selection, banking, sales tax, and the Shopify vs. Amazon decision."
+    id="ecommerce-faq"
+  />
+
+  <CTABand
+    title="Price out your e-commerce LLC"
+    description="Use the free calculator to compare formation costs in your state, then add Shopify and a brand site when you are ready to launch."
+    secondaryHref="/states/wyoming/"
+    secondaryLabel="Wyoming LLC guide"
+  />
+</BaseLayout>

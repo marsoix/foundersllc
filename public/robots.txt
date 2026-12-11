@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Affiliate redirect endpoints are functional links, not content pages.
+Disallow: /go/
+
+Sitemap: https://foundersllc.online/sitemap-index.xml

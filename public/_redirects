@@ -1,0 +1,24 @@
+# Affiliate redirects for Cloudflare Pages.
+# These are clean on-site links that forward to each partner.
+# Replace the destination URLs with your own tracking links, then redeploy.
+# 302 keeps redirects temporary so tracking destinations can be updated safely.
+
+/go/registered-agents-inc    https://www.registeredagentsinc.com/    302
+/go/registered-agents-inc/   https://www.registeredagentsinc.com/    302
+
+/go/northwest                https://www.northwestregisteredagent.com/    302
+/go/northwest/               https://www.northwestregisteredagent.com/    302
+
+/go/bizee                    https://www.bizee.com/    302
+/go/bizee/                   https://www.bizee.com/    302
+
+/go/weblium                  https://weblium.com/    302
+/go/weblium/                 https://weblium.com/    302
+
+/go/shopify                  https://www.shopify.com/    302
+/go/shopify/                 https://www.shopify.com/    302
+
+# Legacy / common misspellings
+/go/registered-agents       https://www.registeredagentsinc.com/    302
+/go/incfile                  https://www.bizee.com/    302
+/go/shopify-trial            https://www.shopify.com/free-trial    302

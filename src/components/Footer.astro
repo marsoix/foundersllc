@@ -1,0 +1,86 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../lib/site';
+import { popularStates } from '../data/states';
+---
+
+<footer class="border-t border-line bg-surface-2">
+  <div class="container-page py-12 md:py-16">
+    <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div class="max-w-sm">
+        <a href="/" aria-label="FoundersLLC home" class="inline-block rounded-lg">
+          <Logo />
+        </a>
+        <p class="mt-4 text-sm leading-relaxed text-muted">
+          Independent research on US LLC formation, state filing costs, and the tools that help founders launch faster.
+        </p>
+        <p class="mt-4 flex items-center gap-2 text-xs text-muted">
+          <Icon name="mail" size={14} />
+          <a href={`mailto:${site.email}`} class="hover:text-ink">{site.email}</a>
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="chip"><Icon name="badge-check" size={13} /> Editorially independent</span>
+          <span class="chip"><Icon name="refresh" size={13} /> Updated {site.updatedLabel}</span>
+        </div>
+      </div>
+
+      <nav aria-label="Services">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-ink">Services</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          <li><a href="/guides/best-llc-services/" class="hover:text-ink">Best LLC services</a></li>
+          <li><a href="/guides/wyoming-vs-delaware-llc/" class="hover:text-ink">Wyoming vs. Delaware</a></li>
+          <li><a href="/guides/llc-for-ecommerce-shopify/" class="hover:text-ink">LLC for e-commerce</a></li>
+          <li><a href="/guides/post-llc-checklist/" class="hover:text-ink">Post-LLC checklist</a></li>
+          <li><a href="/#calculator" class="hover:text-ink">Cost calculator</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="State guides">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-ink">State guides</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          <li><a href="/states/" class="hover:text-ink">All 50 states + DC</a></li>
+          {popularStates.slice(0, 5).map((state) => (
+            <li>
+              <a href={`/states/${state.slug}/`} class="hover:text-ink">
+                {state.name} LLC
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav aria-label="Company and legal">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-ink">Company</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          <li><a href="/about/" class="hover:text-ink">About FoundersLLC</a></li>
+          <li><a href="/affiliate-disclosure/" class="hover:text-ink">Affiliate disclosure</a></li>
+          <li><a href="/privacy-policy/" class="hover:text-ink">Privacy policy</a></li>
+          <li><a href="/terms/" class="hover:text-ink">Terms of use</a></li>
+          <li><a href="/#faq" class="hover:text-ink">FAQ</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-10 rounded-2xl border border-line bg-surface p-5 text-xs leading-relaxed text-muted md:mt-12 md:p-6">
+      <p>
+        <strong class="font-semibold text-ink">Legal disclaimer.</strong>
+        FoundersLLC is an independent comparison and educational platform. We are not a law firm, CPA firm, registered agent, or financial advisory firm, and we do not provide legal, tax, accounting, or investment advice. Nothing on this site should be treated as a substitute for advice from a licensed attorney or CPA in your jurisdiction. State fees, processing times, and provider pricing change frequently; always confirm details with the official state agency and the service provider before you file.
+      </p>
+      <p class="mt-3">
+        <strong class="font-semibold text-ink">Affiliate disclosure.</strong>
+        We may earn a commission when you purchase a service through links on this site, at no additional cost to you. Compensation may influence which services we feature and where they appear, but it does not change our editorial ratings or the facts we report. Read our
+        <a href="/affiliate-disclosure/" class="link">full affiliate disclosure</a>.
+      </p>
+    </div>
+
+    <div class="mt-8 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center">
+      <p>© {site.publishedYear} {site.name}. All rights reserved.</p>
+      <p class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span class="inline-flex items-center gap-1.5"><Icon name="map-pin" size={13} /> United States</span>
+        <span aria-hidden="true" class="hidden h-3 w-px bg-line sm:block"></span>
+        <span>Independent. Reader-supported.</span>
+      </p>
+    </div>
+  </div>
+</footer>

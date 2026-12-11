@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  icon?: string;
+  tag?: string;
+  readTime?: string;
+}
+
+const {
+  href,
+  title,
+  description,
+  icon = 'book',
+  tag = 'Guide',
+  readTime = '8 min read',
+} = Astro.props;
+---
+
+<a href={href} class="card card-hover group flex h-full flex-col p-5 sm:p-6">
+  <div class="flex items-center justify-between gap-3">
+    <span class="icon-tile">
+      <Icon name={icon} size={19} />
+    </span>
+    <span class="badge badge-neutral">{tag}</span>
+  </div>
+  <h3 class="mt-4 text-base font-semibold leading-snug text-ink transition group-hover:text-accent">
+    {title}
+  </h3>
+  <p class="mt-2 text-sm leading-relaxed text-muted">{description}</p>
+  <div class="mt-auto flex items-center justify-between gap-3 pt-5 text-xs text-muted">
+    <span>{readTime}</span>
+    <span class="inline-flex items-center gap-1 font-medium text-accent">
+      Read guide
+      <Icon name="arrow-right" size={14} class="transition group-hover:translate-x-0.5" />
+    </span>
+  </div>
+</a>

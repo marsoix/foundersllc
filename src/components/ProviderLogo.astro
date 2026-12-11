@@ -1,0 +1,27 @@
+---
+import type { Affiliate } from '../data/affiliates';
+
+interface Props {
+  provider: Affiliate;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { provider, size = 'md' } = Astro.props;
+
+const dimensions = size === 'lg' ? 'h-12 w-12 text-base' : size === 'sm' ? 'h-8 w-8 text-[11px]' : 'h-10 w-10 text-sm';
+const initials = provider.name
+  .replace(/\(.*?\)/g, '')
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((word) => word.charAt(0))
+  .join('');
+---
+
+<span
+  class={`provider-logo inline-flex shrink-0 items-center justify-center rounded-xl border border-line font-bold tracking-tight ${dimensions}`}
+  data-provider={provider.id}
+  aria-hidden="true"
+>
+  {initials}
+</span>

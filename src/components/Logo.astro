@@ -1,0 +1,32 @@
+---
+interface Props {
+  showWordmark?: boolean;
+  size?: number;
+  class?: string;
+}
+
+const { showWordmark = true, size = 34, class: className = '' } = Astro.props;
+---
+
+<span class={`inline-flex items-center gap-2.5 ${className}`}>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 40 40"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    class="shrink-0"
+  >
+    <rect width="40" height="40" rx="11" fill="var(--accent)"></rect>
+    <path
+      d="M13 30V13.4c0-.8.65-1.4 1.45-1.4H27v5.1h-8.6v3.2h6.7v5h-6.7V30H13Z"
+      fill="var(--accent-contrast)"></path>
+    <circle cx="29.5" cy="12.5" r="2.1" fill="var(--accent-2)"></circle>
+  </svg>
+  {showWordmark && (
+    <span class="text-[1.075rem] font-bold tracking-[-0.035em] text-ink">
+      Founders<span style="color: var(--accent)">LLC</span>
+    </span>
+  )}
+</span>

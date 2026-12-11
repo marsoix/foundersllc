@@ -1,0 +1,98 @@
+---
+import type { Affiliate } from '../data/affiliates';
+import type { StateRecord } from '../data/states';
+import { affiliatePath, formatCurrency, providerStateTotal } from '../lib/format';
+import Icon from './Icon.astro';
+import ProviderLogo from './ProviderLogo.astro';
+import RatingBadge from './RatingBadge.astro';
+
+interface Props {
+  provider: Affiliate;
+  state?: StateRecord;
+  showCons?: boolean;
+  compact?: boolean;
+  ctaLabel?: string;
+}
+
+const { provider, state, showCons = true, compact = false, ctaLabel } = Astro.props;
+
+const href = affiliatePath(provider.affiliateUrl);
+const total = state ? providerStateTotal(provider, state) : null;
+const reviewHref = `/guides/best-llc-services/#${provider.id}`;
+const visiblePros = provider.pros.slice(0, compact ? 2 : 3);
+---
+
+<article class="card card-hover flex h-full flex-col p-5 sm:p-6">
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex min-w-0 items-center gap-3">
+      <ProviderLogo provider={provider} />
+      <div class="min-w-0">
+        <h3 class="text-[15px] font-semibold leading-tight text-ink sm:text-base">{provider.name}</h3>
+        <p class="mt-1 text-[11px] font-semibold leading-snug text-accent">{provider.badge}</p>
+      </div>
+    </div>
+    <div class="shrink-0 text-right">
+      <RatingBadge rating={provider.rating} size="sm" />
+      <p class="mt-0.5 text-[10px] text-muted">Editor score</p>
+    </div>
+  </div>
+
+  <div class="mt-5 flex items-end justify-between gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-3">
+    <div>
+      <p class="stat-label">{state ? `First-year in ${state.name}` : 'Starting price'}</p>
+      <p class="mt-1 text-[1.45rem] font-bold leading-none tracking-tight text-ink">
+        {total !== null ? formatCurrency(total) : provider.startingPrice}
+      </p>
+    </div>
+    <p class="text-right text-[10px] leading-snug text-muted">
+      {state ? (
+        <>State fee included<br />1st-year agent included</>
+      ) : (
+        <>+ state filing fee<br />1st-year agent included</>
+      )}
+    </p>
+  </div>
+
+  {!compact && <p class="mt-4 text-sm leading-relaxed text-muted">{provider.summary}</p>}
+
+  <ul class="mt-4 space-y-1.5">
+    {visiblePros.map((pro) => (
+      <li class="flex gap-2 text-[13px] leading-snug text-ink">
+        <Icon name="check" size={14} class="mt-0.5 shrink-0 text-success" />
+        <span>{pro}</span>
+      </li>
+    ))}
+  </ul>
+
+  {showCons && (
+    <ul class="mt-2.5 space-y-1.5">
+      {provider.cons.map((con) => (
+        <li class="flex gap-2 text-[13px] leading-snug text-muted">
+          <Icon name="x" size={14} class="mt-0.5 shrink-0 text-muted" />
+          <span>{con}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <div class="mt-auto space-y-2 pt-5">
+    <a
+      href={href}
+      class="btn btn-primary w-full"
+      rel="sponsored nofollow noopener"
+      target="_blank"
+      data-affiliate={provider.id}
+    >
+      {ctaLabel ?? `Visit ${provider.shortName}`}
+      <Icon name="arrow-up-right" size={16} />
+    </a>
+    {provider.category === 'llc' && (
+      <a href={reviewHref} class="block text-center text-xs font-medium text-muted transition hover:text-accent">
+        Read the full review
+      </a>
+    )}
+    <p class="text-center text-[10px] leading-snug text-muted">
+      Affiliate link · no extra cost to you
+    </p>
+  </div>
+</article>

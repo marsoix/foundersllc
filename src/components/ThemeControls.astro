@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  variant?: 'desktop' | 'mobile';
+}
+
+const { variant = 'desktop' } = Astro.props;
+
+const accents = [
+  { id: 'cobalt', name: 'Cobalt Blue' },
+  { id: 'emerald', name: 'Emerald Slate' },
+  { id: 'indigo', name: 'Deep Indigo' },
+  { id: 'amber', name: 'Warm Amber' },
+  { id: 'steel', name: 'Steel Teal' },
+] as const;
+---
+
+{variant === 'desktop' ? (
+  <div class="hidden items-center gap-3 lg:flex">
+    <div class="flex items-center gap-1.5" role="group" aria-label="Accent color">
+      {accents.map((accent) => (
+        <button
+          type="button"
+          class="swatch"
+          data-set-accent={accent.id}
+          data-accent-value={accent.id}
+          aria-label={`Use ${accent.name} accent`}
+          aria-pressed={accent.id === 'cobalt' ? 'true' : 'false'}
+          title={accent.name}
+        />
+      ))}
+    </div>
+    <span class="h-5 w-px bg-line" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-muted transition hover:border-line hover:bg-surface hover:text-ink"
+      data-theme-toggle
+      aria-label="Switch to dark mode"
+      aria-pressed="false"
+      title="Toggle dark mode"
+    >
+      <Icon name="sun" size={18} class="theme-icon-sun" />
+      <Icon name="moon" size={18} class="theme-icon-moon" />
+    </button>
+  </div>
+) : (
+  <div class="flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-4">
+      <span class="text-xs font-semibold uppercase tracking-wider text-muted">Accent color</span>
+      <div class="flex items-center gap-2.5" role="group" aria-label="Accent color">
+        {accents.map((accent) => (
+          <button
+            type="button"
+            class="swatch"
+            data-set-accent={accent.id}
+            data-accent-value={accent.id}
+            aria-label={`Use ${accent.name} accent`}
+            aria-pressed={accent.id === 'cobalt' ? 'true' : 'false'}
+            title={accent.name}
+          />
+        ))}
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-4">
+      <span class="text-xs font-semibold uppercase tracking-wider text-muted">Dark mode</span>
+      <button
+        type="button"
+        class="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-xs font-medium text-ink"
+        data-theme-toggle
+        aria-label="Switch to dark mode"
+        aria-pressed="false"
+      >
+        <Icon name="sun" size={15} class="theme-icon-sun" />
+        <Icon name="moon" size={15} class="theme-icon-moon" />
+        Toggle theme
+      </button>
+    </div>
+  </div>
+)}

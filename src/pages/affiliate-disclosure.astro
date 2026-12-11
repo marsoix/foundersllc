@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CTABand from '../components/CTABand.astro';
+import Icon from '../components/Icon.astro';
+import { affiliates } from '../data/affiliates';
+import { site } from '../lib/site';
+import { breadcrumbSchema, webPageSchema } from '../lib/schema';
+
+const pageTitle = 'Affiliate Disclosure | FoundersLLC';
+const description =
+  'How FoundersLLC makes money: affiliate commissions, editorial independence, how we label links, and why compensation never changes our ratings.';
+const path = '/affiliate-disclosure/';
+
+const schema = [
+  webPageSchema({
+    name: pageTitle,
+    description,
+    path,
+    type: 'WebPage',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Affiliate Disclosure', path },
+  ]),
+];
+---
+
+<BaseLayout title={pageTitle} description={description} path={path} schema={schema}>
+  <PageHero
+    eyebrow="Trust & transparency"
+    title="Affiliate disclosure"
+    description="FoundersLLC is reader-supported. This page explains exactly how affiliate links work, who our partners are, and how we keep compensation from influencing our editorial judgment."
+    breadcrumbs={[{ name: 'Affiliate Disclosure', path }]}
+  >
+    <div slot="meta">
+      <span>Effective December 11, 2026</span>
+    </div>
+  </PageHero>
+
+  <section class="section-tight">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
+        <article class="article max-w-none">
+          <h2>The short version</h2>
+          <p>
+            Some links on FoundersLLC are affiliate links. If you click one and buy a service, we may
+            earn a commission from that provider. <strong>The price you pay is the same</strong> — the
+            commission is paid by the provider, not added to your bill.
+          </p>
+          <p>
+            Commissions fund our research. They do not buy a better rating, a higher ranking, a badge,
+            or a positive review. Our editorial scores are based on a fixed rubric and are not for sale.
+          </p>
+
+          <h2>Our affiliate partners</h2>
+          <p>
+            We currently maintain affiliate relationships with the following providers. Some
+            relationships are pending or change over time; the list below reflects the partners active
+            at the time of publication.
+          </p>
+          <ul>
+            {affiliates.map((provider) => (
+              <li>
+                <strong>{provider.name}</strong> — {provider.category === 'llc' ? 'LLC formation and registered agent services' : 'post-formation website or e-commerce tools'}. Read our
+                {' '}<a href={provider.category === 'llc' ? '/guides/best-llc-services/' : '/guides/post-llc-checklist/'}>coverage and methodology</a>.
+              </li>
+            ))}
+          </ul>
+          <p>
+            We may add or remove partners as the market changes. A provider’s absence from this list
+            does not mean we would not recommend it; it means we do not currently have a commercial
+            relationship.
+          </p>
+
+          <h2>How commissions work</h2>
+          <p>
+            When you click an affiliate link, a cookie or tracking parameter may be set by the provider
+            or its affiliate network so the sale can be attributed to FoundersLLC. If you complete a
+            purchase within the provider’s attribution window, the provider pays us a commission. The
+            amount is set by the provider and varies by product.
+          </p>
+          <p>
+            You never pay more because you used our link. In some cases, providers offer the same price
+            through all channels; in others, promotional pricing may differ. Always confirm the final
+            price at checkout.
+          </p>
+
+          <h2>Editorial independence</h2>
+          <p>
+            Our ratings use five weighted factors: pricing transparency (30%), privacy defaults (25%),
+            support quality (20%), ease of use (15%), and upsell pressure (10%). The rubric is published
+            in our
+            {' '}<a href="/guides/best-llc-services/#methodology">LLC services methodology</a>.
+          </p>
+          <p>
+            Compensation is not one of those factors. Providers cannot pay to change a score, move up a
+            table, earn a badge, or receive a more favorable verdict. When a provider has a meaningful
+            drawback — a high renewal fee, an aggressive upsell flow, or limited support — we disclose
+            it even if that provider pays us a commission.
+          </p>
+
+          <h2>How we label links</h2>
+          <p>
+            Outbound partner links are marked with <code>rel="sponsored nofollow"</code> and generally
+            open in a new tab. We also disclose the relationship in the affiliate bar at the top of every
+            page, in comparison tables, and in the footer.
+          </p>
+
+          <h2>Third-party sites and offers</h2>
+          <p>
+            Once you leave FoundersLLC, you are subject to the provider’s terms, privacy policy, refund
+            policy, and pricing. We do not control and are not responsible for third-party sites,
+            services, or claims. State fees and provider prices change; confirm the final amount with the
+            provider and the official state agency before you file.
+          </p>
+
+          <h2>No guarantees</h2>
+          <p>
+            We aim to be accurate and useful, but we cannot guarantee that a provider will approve your
+            application, that a state will process a filing within the published time, or that a service
+            will meet your specific needs. Read our
+            {' '}<a href="/terms/">terms of use</a> and
+            {' '}<a href="/privacy-policy/">privacy policy</a>.
+          </p>
+
+          <h2>Questions</h2>
+          <p>
+            If anything on this page is unclear, or if you believe a relationship should be disclosed
+            differently, email <a href={`mailto:${site.email}`}>{site.email}</a>. We would rather answer
+            the question than have you guess.
+          </p>
+        </article>
+
+        <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">The disclosure in one line</h2>
+            <p class="mt-2 rounded-lg bg-accent-soft p-3 text-sm font-medium leading-relaxed text-ink">
+              “{site.disclosure}”
+            </p>
+            <p class="mt-2 text-[10px] leading-relaxed text-muted">
+              This is the same disclosure shown at the top of every page.
+            </p>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">What we will never do</h2>
+            <ul class="mt-3 space-y-2 text-xs text-muted">
+              <li class="flex gap-2"><Icon name="x" size={14} class="mt-0.5 shrink-0" />Sell a ranking or a badge.</li>
+              <li class="flex gap-2"><Icon name="x" size={14} class="mt-0.5 shrink-0" />Hide a provider’s fees or renewal costs.</li>
+              <li class="flex gap-2"><Icon name="x" size={14} class="mt-0.5 shrink-0" />Publish a fake review or fabricated score.</li>
+              <li class="flex gap-2"><Icon name="x" size={14} class="mt-0.5 shrink-0" />Claim to be a law firm or CPA firm.</li>
+            </ul>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Related pages</h2>
+            <ul class="mt-3 space-y-2 text-xs">
+              <li><a href="/about/" class="link">About FoundersLLC</a></li>
+              <li><a href="/privacy-policy/" class="link">Privacy policy</a></li>
+              <li><a href="/terms/" class="link">Terms of use</a></li>
+              <li><a href="/guides/best-llc-services/#methodology" class="link">Rating methodology</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    title="Compare with the disclosure in mind"
+    description="Every recommendation is backed by the same rubric. Use the comparison and calculator to decide for yourself."
+    secondaryHref="/about/"
+    secondaryLabel="How we work"
+  />
+</BaseLayout>

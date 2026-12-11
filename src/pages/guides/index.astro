@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import CTABand from '../../components/CTABand.astro';
+import Icon from '../../components/Icon.astro';
+import { breadcrumbSchema, webPageSchema } from '../../lib/schema';
+
+const pageTitle = 'LLC Formation Guides & Checklists | FoundersLLC';
+const description =
+  'Practical, source-linked guides for forming a US LLC: provider comparisons, Wyoming vs. Delaware, e-commerce formation, and the post-LLC launch checklist.';
+
+const guides = [
+  {
+    href: '/guides/best-llc-services/',
+    title: 'Best LLC Formation Services of 2026',
+    description:
+      'The full head-to-head review of Registered Agents Inc., Northwest, and Bizee — including year-two renewal math and upsell traps.',
+    icon: 'scale',
+    tag: 'Comparison',
+    readTime: '14 min read',
+  },
+  {
+    href: '/guides/wyoming-vs-delaware-llc/',
+    title: 'Wyoming vs. Delaware LLC',
+    description:
+      'A decision framework for US and non-US founders: privacy, franchise taxes, investor expectations, and when each state actually wins.',
+    icon: 'map-pin',
+    tag: 'State strategy',
+    readTime: '11 min read',
+  },
+  {
+    href: '/guides/llc-for-ecommerce-shopify/',
+    title: 'LLC for Shopify, Amazon FBA & E-Commerce',
+    description:
+      'Formation, EIN, payments, sales tax, and the launch stack for product brands — without overcomplicating your first store.',
+    icon: 'shopping-cart',
+    tag: 'E-commerce',
+    readTime: '12 min read',
+  },
+  {
+    href: '/guides/post-llc-checklist/',
+    title: 'The Post-LLC Launch Checklist',
+    description:
+      'Everything after approval: operating agreement, EIN, bank account, bookkeeping, website, insurance, and your compliance calendar.',
+    icon: 'badge-check',
+    tag: 'Checklist',
+    readTime: '9 min read',
+  },
+];
+
+const paths = [
+  {
+    title: 'I am forming my first LLC',
+    description: 'Start with the provider comparison, then use the calculator to model your state costs.',
+    href: '/guides/best-llc-services/',
+    cta: 'Compare services',
+    icon: 'rocket',
+  },
+  {
+    title: 'I am choosing a state',
+    description: 'Understand the real cost of Wyoming, Delaware, New Mexico, and forming at home.',
+    href: '/guides/wyoming-vs-delaware-llc/',
+    cta: 'Compare states',
+    icon: 'map-pin',
+  },
+  {
+    title: 'I sell products online',
+    description: 'Follow the e-commerce formation and launch sequence for Shopify and Amazon FBA.',
+    href: '/guides/llc-for-ecommerce-shopify/',
+    cta: 'E-commerce guide',
+    icon: 'shopping-cart',
+  },
+  {
+    title: 'My LLC was just approved',
+    description: 'Work through the launch checklist so you do not miss a bank, tax, or compliance step.',
+    href: '/guides/post-llc-checklist/',
+    cta: 'Open checklist',
+    icon: 'badge-check',
+  },
+];
+
+const schema = [
+  webPageSchema({
+    name: pageTitle,
+    description,
+    path: '/guides/',
+    type: 'CollectionPage',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Guides', path: '/guides/' },
+  ]),
+];
+---
+
+<BaseLayout title={pageTitle} description={description} path="/guides/" schema={schema}>
+  <PageHero
+    eyebrow="Knowledge base"
+    title="Guides for the decisions that are expensive to undo"
+    description="State choice, formation services, e-commerce structure, and post-approval compliance — written for founders who want the numbers and the trade-offs, not a sales pitch."
+    breadcrumbs={[{ name: 'Guides', path: '/guides/' }]}
+  />
+
+  <section class="section-tight" aria-labelledby="all-guides-title">
+    <div class="container-page">
+      <h2 id="all-guides-title" class="sr-only">All LLC formation guides</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {guides.map((guide) => <GuideCard {...guide} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-y border-line bg-surface-2/50">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Start here</p>
+        <h2 class="section-title mt-3">Where are you in the process?</h2>
+        <p class="section-lead mt-3">
+          Pick the path that matches your situation. Each guide links to the tools, state pages, and
+          providers you need next.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        {paths.map((item) => (
+          <a href={item.href} class="card card-hover group flex gap-4 p-5 sm:p-6">
+            <span class="icon-tile shrink-0">
+              <Icon name={item.icon} size={19} />
+            </span>
+            <div class="flex flex-1 flex-col">
+              <h3 class="text-base font-semibold text-ink transition group-hover:text-accent">{item.title}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">{item.description}</p>
+              <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                {item.cta}
+                <Icon name="arrow-right" size={13} />
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div>
+          <h2 class="text-base font-semibold text-ink">Looking for a specific state?</h2>
+          <p class="mt-1 text-sm text-muted">
+            Filing fees, annual requirements, and a full formation walkthrough for all 50 states and DC.
+          </p>
+        </div>
+        <a href="/states/" class="btn btn-secondary shrink-0">
+          State directory
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    title="Run your numbers before you file"
+    description="The calculator combines state fees, provider packages, registered agent renewals, and optional EIN add-ons into one honest first-year total."
+  />
+</BaseLayout>

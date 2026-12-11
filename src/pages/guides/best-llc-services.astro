@@ -1,0 +1,574 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ComparisonTable from '../../components/ComparisonTable.astro';
+import FAQSection from '../../components/FAQSection.astro';
+import CTABand from '../../components/CTABand.astro';
+import Icon from '../../components/Icon.astro';
+import ProviderLogo from '../../components/ProviderLogo.astro';
+import RatingBadge from '../../components/RatingBadge.astro';
+import { bestSupport, bestValue, editorChoice, topLlcProviders } from '../../data/affiliates';
+import { getState, states } from '../../data/states';
+import {
+  affiliatePath,
+  formatCurrency,
+  providerAnnualTotal,
+  providerFirstYearTotal,
+  providerStateTotal,
+} from '../../lib/format';
+import { articleSchema, breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+const pageTitle = 'Best LLC Formation Services of 2026 (Tested & Compared) | FoundersLLC';
+const description =
+  'Registered Agents Inc. vs. Northwest vs. Bizee: an independent 2026 comparison of pricing, privacy, support, EIN add-ons, and year-two renewal costs.';
+const path = '/guides/best-llc-services/';
+const wyoming = getState('wyoming') ?? states[0];
+
+const providerRows = [
+  {
+    provider: editorChoice,
+    scores: [
+      { label: 'Pricing transparency', value: 4.6 },
+      { label: 'Privacy defaults', value: 5.0 },
+      { label: 'Support', value: 4.8 },
+      { label: 'Ease of use', value: 4.8 },
+      { label: 'Low upsell pressure', value: 5.0 },
+    ],
+    body: [
+      'Registered Agents Inc. is the rare formation service that feels designed around privacy rather than around checkout optimization. The $200 package includes a real business address and mail scanning, not a PO box that banks and state agencies flag. Your address stays off the public record, and the company’s in-house teams file in every state.',
+      'That nationwide coverage matters more than most founders realize. State portals break, naming rules differ, and a rejected filing can push your launch back a week. Registered Agents Inc. handles the filing locally, includes one year of registered agent service, and publishes renewal pricing instead of hiding it behind a sales call.',
+      'The trade-off is entry price. At $200 before state fees, it costs more on day one than Northwest ($39) or Bizee ($0). But the package bundles the address, mail handling, and agent service that other providers charge for separately. For a founder who values privacy and wants one vendor for the long term, the math is easier to justify than the sticker suggests.',
+    ],
+    verdict:
+      'The best overall choice for privacy-conscious founders who want a transparent, nationwide service and do not mind paying a little more up front.',
+    priceNote: 'Includes business address, mail scanning, and one year of registered agent service.',
+  },
+  {
+    provider: bestSupport,
+    scores: [
+      { label: 'Pricing transparency', value: 4.9 },
+      { label: 'Privacy defaults', value: 4.9 },
+      { label: 'Support', value: 5.0 },
+      { label: 'Ease of use', value: 4.6 },
+      { label: 'Low upsell pressure', value: 4.8 },
+    ],
+    body: [
+      'Northwest Registered Agent built its reputation on a simple promise: a real person answers the phone. Its US-based Corporate Guides are the strongest support team in the category, and they are the reason Northwest is the service we recommend to founders who are forming their first LLC or navigating a complicated state.',
+      'The privacy approach is equally thoughtful. Northwest uses its own address on public state records, which keeps your home address out of the filing. The base package is just $39 plus the state fee and includes one year of registered agent service — an unusually low entry point for a company that does not outsource support to a chatbot.',
+      'Two caveats keep it from the top spot. EIN filing and a customized operating agreement cost extra on the base tier, and Northwest’s checkout is deliberately minimal rather than guided. If you want a fully managed “do it for me” experience with every add-on bundled, Registered Agents Inc. is the smoother path. If you want a human on the phone, Northwest wins.',
+    ],
+    verdict:
+      'The best choice for first-time founders who want human support, privacy, and a low-pressure checkout — and do not mind paying for EIN help separately.',
+    priceNote: 'Base formation includes one year of registered agent service. EIN and operating agreement are paid add-ons.',
+  },
+  {
+    provider: bestValue,
+    scores: [
+      { label: 'Pricing transparency', value: 4.2 },
+      { label: 'Privacy defaults', value: 4.3 },
+      { label: 'Support', value: 4.3 },
+      { label: 'Ease of use', value: 4.8 },
+      { label: 'Low upsell pressure', value: 3.8 },
+    ],
+    body: [
+      'Bizee — formerly Incfile — is the cheapest legitimate way to get an LLC on day one. The $0 formation fee is real: you pay the state filing fee and Bizee includes one year of registered agent service. If cash is tight and your filing is simple, it is a rational starting point.',
+      'The dashboard is fast and the process is well documented, which makes Bizee a decent fit for a solo founder who already knows what they are doing. The company has processed a very large volume of filings, so the core workflow is polished.',
+      'The catch arrives later. Registered agent service renews at $119 per year, EIN and operating agreement add-ons are among the most expensive in the category, and the checkout uses aggressive pre-checked upsells. Read every screen and decline anything you do not need. Bizee is the best $0 option, not the best long-term value.',
+    ],
+    verdict:
+      'The right choice if minimizing day-one cash is the priority and you are comfortable declining upsells. Budget for a higher renewal in year two.',
+    priceNote: 'Includes one year of registered agent service. Renews at $119 per year; EIN and operating agreement cost extra.',
+  },
+];
+
+const faqs = [
+  {
+    question: 'Are LLC formation services worth the money?',
+    answer:
+      'For most founders, yes. A reputable service files the correct documents, acts as your registered agent, provides a business address, and catches naming or compliance errors before the state rejects your filing. The fee is usually small relative to the cost of a delayed launch or a missed annual report.',
+  },
+  {
+    question: 'Which LLC formation service is cheapest in year one?',
+    answer:
+      'Bizee is the cheapest in year one because its formation fee is $0 and the first year of registered agent service is included — you pay only the state filing fee. In year two, Registered Agents Inc. is often cheaper on total cost because its registered agent renewal is lower than Bizee’s $119 per year.',
+  },
+  {
+    question: 'Can I switch registered agents after forming my LLC?',
+    answer:
+      'Yes. Changing your registered agent is a routine state filing, and most providers handle the paperwork for free when you transfer in. You do not need to dissolve or re-form the LLC. Check your current contract for any notice period before switching.',
+  },
+  {
+    question: 'Do these services file in all 50 states?',
+    answer:
+      'Yes. Registered Agents Inc., Northwest, and Bizee all file LLC formation documents in all 50 states and Washington, DC. State filing fees are always extra and are passed through at cost.',
+  },
+  {
+    question: 'What is not included in the base package?',
+    answer:
+      'The state filing fee is never included. EIN assistance, customized operating agreements, expedited processing, business licenses, and annual report preparation are commonly paid add-ons. Northwest and Bizee charge extra for EIN and operating agreement help; Registered Agents Inc. includes more in its base package.',
+  },
+  {
+    question: 'How does FoundersLLC make money from this comparison?',
+    answer:
+      'We may earn a commission when you buy through our links, at no additional cost to you. Commissions do not change our ratings, the order of our rankings, or the prices you pay. Our full affiliate disclosure explains how the model works.',
+  },
+];
+
+const schema = [
+  articleSchema({
+    headline: pageTitle,
+    description,
+    path,
+    datePublished: '2026-10-15',
+    dateModified: '2026-12-11',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Guides', path: '/guides/' },
+    { name: 'Best LLC Services', path },
+  ]),
+  faqSchema(faqs),
+];
+
+const quickPicks = [
+  {
+    label: "Editor's choice",
+    provider: editorChoice,
+    copy: 'Best for privacy, nationwide compliance, and founders who want one vendor for formation and registered agent service.',
+  },
+  {
+    label: 'Best support',
+    provider: bestSupport,
+    copy: 'Best for first-time founders who want a real US-based human on the phone and a low-pressure checkout.',
+  },
+  {
+    label: 'Best $0 option',
+    provider: bestValue,
+    copy: 'Best for budget-conscious solo founders who are comfortable declining upsells and planning for renewals.',
+  },
+];
+
+const headToHead = [
+  {
+    label: 'Base formation fee',
+    values: providerRows.map((row) => formatCurrency(row.provider.pricing.formationFee)),
+  },
+  {
+    label: 'Registered agent, year one',
+    values: ['Included', 'Included', 'Included'],
+  },
+  {
+    label: 'Registered agent renewal',
+    values: providerRows.map((row) => `${formatCurrency(row.provider.pricing.registeredAgentRenewal)}/yr`),
+  },
+  {
+    label: `First-year total (${wyoming.abbreviation})`,
+    values: providerRows.map((row) => formatCurrency(providerStateTotal(row.provider, wyoming))),
+  },
+  {
+    label: `With EIN & operating agreement (${wyoming.abbreviation})`,
+    values: providerRows.map((row) => formatCurrency(providerFirstYearTotal(row.provider, wyoming, true))),
+  },
+  {
+    label: `Year-two total (${wyoming.abbreviation})`,
+    values: providerRows.map((row) => `${formatCurrency(providerAnnualTotal(row.provider, wyoming, true))}/yr`),
+  },
+  {
+    label: 'EIN add-on',
+    values: providerRows.map((row) =>
+      row.provider.pricing.einFee === 0 ? 'Included' : formatCurrency(row.provider.pricing.einFee),
+    ),
+  },
+  {
+    label: 'Operating agreement add-on',
+    values: providerRows.map((row) =>
+      row.provider.pricing.operatingAgreementFee === 0
+        ? 'Included'
+        : formatCurrency(row.provider.pricing.operatingAgreementFee),
+    ),
+  },
+  {
+    label: 'Best for',
+    values: providerRows.map((row) => row.provider.bestFor),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  path={path}
+  schema={schema}
+  ogType="article"
+>
+  <PageHero
+    eyebrow="2026 comparison"
+    title="Best LLC Formation Services of 2026"
+    description="We compared the three services we recommend most often on price transparency, privacy, support, ease of use, and upsell pressure. Here is exactly where each one wins — and what it costs after year one."
+    breadcrumbs={[
+      { name: 'Guides', path: '/guides/' },
+      { name: 'Best LLC Services', path },
+    ]}
+  />
+
+  <!-- Quick picks -->
+  <section class="section-tight">
+    <div class="container-page">
+      <div class="grid gap-4 md:grid-cols-3">
+        {quickPicks.map((pick) => (
+          <div class="card card-hover flex flex-col p-5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="badge">{pick.label}</span>
+              <RatingBadge rating={pick.provider.rating} size="sm" />
+            </div>
+            <div class="mt-4 flex items-center gap-3">
+              <ProviderLogo provider={pick.provider} />
+              <div>
+                <h2 class="text-base font-semibold text-ink">{pick.provider.name}</h2>
+                <p class="mt-0.5 text-[11px] text-muted">{pick.provider.badge}</p>
+              </div>
+            </div>
+            <p class="mt-3 text-sm leading-relaxed text-muted">{pick.copy}</p>
+            <div class="mt-auto pt-4">
+              <p class="text-[10px] uppercase tracking-wide text-muted">From</p>
+              <p class="text-lg font-bold text-ink">{pick.provider.startingPrice}</p>
+              <a
+                href={affiliatePath(pick.provider.affiliateUrl)}
+                class="btn btn-primary btn-sm mt-3 w-full"
+                rel="sponsored nofollow noopener"
+                target="_blank"
+                data-affiliate={pick.provider.id}
+              >
+                Visit {pick.provider.shortName}
+                <Icon name="arrow-up-right" size={14} />
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section class="section border-y border-line bg-surface-2/50" id="methodology" aria-labelledby="methodology-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Methodology"
+        title="How we score LLC formation services"
+        lead="Five weighted factors, applied to every provider. We do not award points for advertising spend, and a commission never changes a score."
+        id="methodology-title"
+      />
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+        <div class="table-wrap">
+          <table class="data-table min-w-[460px]">
+            <caption class="sr-only">Editorial scoring weights</caption>
+            <thead>
+              <tr>
+                <th scope="col">Factor</th>
+                <th scope="col">Weight</th>
+                <th scope="col">What we look for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" class="px-4 py-3 text-left font-semibold text-ink">Pricing transparency</th>
+                <td class="font-semibold text-ink">30%</td>
+                <td class="text-xs text-muted">Published renewal prices, no surprise fees, pass-through state costs.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 text-left font-semibold text-ink">Privacy defaults</th>
+                <td class="font-semibold text-ink">25%</td>
+                <td class="text-xs text-muted">Whether the company address appears on public records; mail handling.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 text-left font-semibold text-ink">Support quality</th>
+                <td class="font-semibold text-ink">20%</td>
+                <td class="text-xs text-muted">US-based humans, response time, state-specific knowledge.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 text-left font-semibold text-ink">Ease of use</th>
+                <td class="font-semibold text-ink">15%</td>
+                <td class="text-xs text-muted">Clear intake, document delivery, dashboard, and filing speed.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 text-left font-semibold text-ink">Upsell pressure</th>
+                <td class="font-semibold text-ink">10%</td>
+                <td class="text-xs text-muted">Pre-checked add-ons, urgency tactics, and checkout clarity.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="rounded-2xl border border-line bg-surface p-5">
+            <h3 class="text-sm font-semibold text-ink">What this comparison is not</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              We are not a law firm and do not provide legal advice. “Best” always depends on your
+              state, budget, and whether you need venture financing. A Wyoming e-commerce LLC and a
+              Delaware VC-backed C-corp have different priorities.
+            </p>
+          </div>
+          <div class="mt-4 rounded-2xl border border-line bg-surface p-5">
+            <h3 class="text-sm font-semibold text-ink">Editorial independence</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Providers cannot pay for a badge, a higher score, or a specific rank. We may earn a
+              commission when you use our links; that is disclosed on every page and never changes
+              the analysis.
+            </p>
+            <a href="/affiliate-disclosure/" class="link mt-3 inline-block text-xs">Read the disclosure →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison table -->
+  <section class="section" id="compare" aria-labelledby="compare-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Side by side"
+        title="The comparison at a glance"
+        lead="Base prices, first-year totals for a Wyoming LLC, and the qualitative differences that matter after checkout."
+        id="compare-title"
+      />
+      <div class="mt-8">
+        <ComparisonTable providers={topLlcProviders} />
+      </div>
+
+      <div class="mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="data-table min-w-[760px]">
+            <caption class="sr-only">Head-to-head pricing and feature comparison</caption>
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                {providerRows.map((row) => (
+                  <th scope="col">{row.provider.shortName}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {headToHead.map((row) => (
+                <tr>
+                  <th scope="row" class="px-4 py-3 text-left font-medium text-muted">{row.label}</th>
+                  {row.values.map((value) => (
+                    <td class="text-xs text-ink">{value}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="border-t border-line bg-surface-2 px-4 py-2.5 text-[10px] leading-snug text-muted">
+          Wyoming example uses a {formatCurrency(wyoming.filingFee)} state filing fee and{' '}
+          {formatCurrency(wyoming.annualReportFee)} annual report. Add-ons are published estimates and
+          may change. Prices verified December 2026.
+        </p>
+      </div>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-line bg-surface p-5">
+          <span class="icon-tile"><Icon name="dollar" size={18} /></span>
+          <h3 class="mt-3 text-sm font-semibold text-ink">The year-two trap</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-muted">
+            A $0 formation fee is not a $0 LLC. Bizee renews registered agent service at $119/yr;
+            budget the full three-year cost, not just day one.
+          </p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-5">
+          <span class="icon-tile"><Icon name="shield" size={18} /></span>
+          <h3 class="mt-3 text-sm font-semibold text-ink">Privacy is a product</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-muted">
+            Using your home address as the registered office puts it on public records forever.
+            All three picks avoid that by default.
+          </p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-5">
+          <span class="icon-tile"><Icon name="users" size={18} /></span>
+          <h3 class="mt-3 text-sm font-semibold text-ink">Support is not equal</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-muted">
+            When a state rejects a filing, a phone number and a human who knows the state portal is
+            worth more than a $39 price difference.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="section border-y border-line bg-surface-2/50" aria-labelledby="reviews-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Full reviews"
+        title="Registered Agents Inc. vs. Northwest vs. Bizee"
+        lead="Detailed reviews based on pricing, privacy, support, and long-term ownership cost. Jump to the provider you are considering."
+        id="reviews-title"
+      >
+        <div slot="actions" class="flex flex-wrap gap-2">
+          {providerRows.map((row) => (
+            <a href={`#${row.provider.id}`} class="chip hover:border-accent hover:text-accent">{row.provider.shortName}</a>
+          ))}
+        </div>
+      </SectionHead>
+
+      <div class="mt-8 space-y-6">
+        {providerRows.map((review) => (
+          <article id={review.provider.id} class="card scroll-mt-28 overflow-hidden">
+            <div class="border-b border-line bg-surface px-5 py-5 sm:px-7">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3.5">
+                  <ProviderLogo provider={review.provider} size="lg" />
+                  <div>
+                    <h3 class="text-xl font-bold tracking-tight text-ink">{review.provider.name}</h3>
+                    <p class="mt-0.5 text-xs font-semibold text-accent">{review.provider.badge}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="text-right">
+                    <RatingBadge rating={review.provider.rating} label />
+                    <p class="mt-0.5 text-[10px] text-muted">Editor score</p>
+                  </div>
+                  <a
+                    href={affiliatePath(review.provider.affiliateUrl)}
+                    class="btn btn-primary btn-sm"
+                    rel="sponsored nofollow noopener"
+                    target="_blank"
+                    data-affiliate={review.provider.id}
+                  >
+                    Visit
+                    <Icon name="arrow-up-right" size={14} />
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.35fr_0.65fr]">
+              <div class="article max-w-none">
+                {review.body.map((paragraph) => <p>{paragraph}</p>)}
+                <div class="mt-5 rounded-xl border border-line bg-surface-2 p-4">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Our verdict</p>
+                  <p class="mt-1.5 text-sm font-medium leading-relaxed text-ink">{review.verdict}</p>
+                </div>
+              </div>
+
+              <aside class="space-y-4">
+                <div class="rounded-xl border border-line bg-surface-2 p-4">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Starting price</p>
+                  <p class="mt-1 text-xl font-bold text-ink">{review.provider.startingPrice}</p>
+                  <p class="mt-1 text-[10px] leading-relaxed text-muted">{review.priceNote}</p>
+                </div>
+
+                <div class="rounded-xl border border-line bg-surface p-4">
+                  <h4 class="text-xs font-semibold text-ink">Editorial scores</h4>
+                  <div class="mt-3 space-y-2.5">
+                    {review.scores.map((score) => (
+                      <div>
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                          <span class="text-muted">{score.label}</span>
+                          <span class="font-semibold tabular-nums text-ink">{score.value.toFixed(1)}</span>
+                        </div>
+                        <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
+                          <div class="h-full rounded-full bg-accent" style={`width:${score.value * 20}%`}></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="rounded-xl border border-line bg-surface p-4">
+                  <h4 class="text-xs font-semibold text-ink">Pros</h4>
+                  <ul class="mt-2 space-y-1.5">
+                    {review.provider.pros.map((pro) => (
+                      <li class="flex gap-2 text-[11px] leading-snug text-muted">
+                        <Icon name="check" size={13} class="mt-0.5 shrink-0 text-success" />
+                        {pro}
+                      </li>
+                    ))}
+                  </ul>
+                  <h4 class="mt-3 text-xs font-semibold text-ink">Cons</h4>
+                  <ul class="mt-2 space-y-1.5">
+                    {review.provider.cons.map((con) => (
+                      <li class="flex gap-2 text-[11px] leading-snug text-muted">
+                        <Icon name="x" size={13} class="mt-0.5 shrink-0 text-muted" />
+                        {con}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </aside>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Which one -->
+  <section class="section" aria-labelledby="choose-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Decision guide"
+        title="Which service should you choose?"
+        lead="Match the provider to your situation instead of chasing the lowest sticker price."
+        id="choose-title"
+      />
+      <div class="mt-8 grid gap-5 md:grid-cols-3">
+        <div class="card p-6">
+          <span class="icon-tile"><Icon name="shield" size={19} /></span>
+          <h3 class="mt-4 text-base font-semibold text-ink">Choose Registered Agents Inc. if…</h3>
+          <ul class="mt-3 space-y-2 text-sm text-muted">
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />Privacy and a business address matter to you.</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />You may operate or expand into multiple states.</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />You want one vendor for formation and registered agent service.</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />You prefer published renewal pricing.</li>
+          </ul>
+          <a href={affiliatePath(editorChoice.affiliateUrl)} class="btn btn-primary mt-5 w-full" rel="sponsored nofollow noopener" target="_blank">
+            Visit {editorChoice.shortName}
+          </a>
+        </div>
+        <div class="card p-6">
+          <span class="icon-tile"><Icon name="users" size={19} /></span>
+          <h3 class="mt-4 text-base font-semibold text-ink">Choose Northwest if…</h3>
+          <ul class="mt-3 space-y-2 text-sm text-muted">
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />This is your first LLC and you want a human on the phone.</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />You want a low-pressure checkout with few add-ons.</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />You plan to keep the same registered agent long term.</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />You value US-based support over a guided upsell flow.</li>
+          </ul>
+          <a href={affiliatePath(bestSupport.affiliateUrl)} class="btn btn-primary mt-5 w-full" rel="sponsored nofollow noopener" target="_blank">
+            Visit {bestSupport.shortName}
+          </a>
+        </div>
+        <div class="card p-6">
+          <span class="icon-tile"><Icon name="dollar" size={19} /></span>
+          <h3 class="mt-4 text-base font-semibold text-ink">Choose Bizee if…</h3>
+          <ul class="mt-3 space-y-2 text-sm text-muted">
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />Day-one cash is the deciding factor.</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />You already understand LLC compliance basics.</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />You are comfortable declining pre-checked upsells.</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />A simple single-member LLC is all you need.</li>
+          </ul>
+          <a href={affiliatePath(bestValue.affiliateUrl)} class="btn btn-primary mt-5 w-full" rel="sponsored nofollow noopener" target="_blank">
+            Visit {bestValue.shortName}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FAQSection
+    items={faqs}
+    eyebrow="Comparison FAQ"
+    title="Questions about formation services"
+    description="What the base price really covers, how renewals work, and when paying more up front is the better deal."
+    id="best-llc-faq"
+  />
+
+  <CTABand
+    title="Compare your exact first-year cost"
+    description="Enter your state and optional add-ons to see the real total for each provider, including registered agent renewals."
+    secondaryHref="/states/"
+    secondaryLabel="Browse state guides"
+  />
+</BaseLayout>

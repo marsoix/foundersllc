@@ -1,0 +1,115 @@
+---
+import type { Affiliate } from '../data/affiliates';
+import type { StateRecord } from '../data/states';
+import { affiliatePath, formatCurrency, providerStateTotal } from '../lib/format';
+import Icon from './Icon.astro';
+import ProviderCard from './ProviderCard.astro';
+import ProviderLogo from './ProviderLogo.astro';
+import RatingBadge from './RatingBadge.astro';
+
+interface Props {
+  providers: Affiliate[];
+  state?: StateRecord;
+  note?: string;
+  mobileCards?: boolean;
+}
+
+const {
+  providers,
+  state,
+  note = 'First-year totals include the state filing fee and one year of registered agent service. Optional EIN and operating agreement add-ons are not included.',
+  mobileCards = true,
+} = Astro.props;
+---
+
+<div class="hidden overflow-hidden rounded-2xl border border-line bg-surface shadow-sm md:block">
+  <div class="overflow-x-auto">
+    <table class="data-table min-w-[860px]">
+      <caption class="sr-only">
+        Comparison of LLC formation services{state ? ` for ${state.name}` : ''}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Service</th>
+          <th scope="col">Starting price</th>
+          <th scope="col">Best for</th>
+          {state && <th scope="col">First-year in {state.name}</th>}
+          <th scope="col">Why we recommend it</th>
+          <th scope="col"><span class="sr-only">Get started</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {providers.map((provider) => {
+          const href = affiliatePath(provider.affiliateUrl);
+          const total = state ? providerStateTotal(provider, state) : null;
+          return (
+            <tr>
+              <td>
+                <div class="flex min-w-[190px] items-center gap-3">
+                  <ProviderLogo provider={provider} size="sm" />
+                  <div>
+                    <p class="font-semibold leading-tight text-ink">{provider.name}</p>
+                    <p class="mt-1 max-w-[190px] text-[10px] font-semibold leading-snug text-accent">
+                      {provider.badge}
+                    </p>
+                    <div class="mt-1">
+                      <RatingBadge rating={provider.rating} size="sm" />
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td class="whitespace-nowrap font-semibold text-ink">{provider.startingPrice}</td>
+              <td class="max-w-[210px] text-xs leading-snug text-muted">{provider.bestFor}</td>
+              {state && (
+                <td class="whitespace-nowrap">
+                  <span class="text-base font-bold text-ink">{formatCurrency(total ?? 0)}</span>
+                  <span class="mt-0.5 block text-[10px] text-muted">incl. state fee</span>
+                </td>
+              )}
+              <td class="max-w-[280px]">
+                <ul class="space-y-1">
+                  {provider.pros.slice(0, 2).map((pro) => (
+                    <li class="flex gap-1.5 text-[11px] leading-snug text-muted">
+                      <Icon name="check" size={12} class="mt-0.5 shrink-0 text-success" />
+                      <span>{pro}</span>
+                    </li>
+                  ))}
+                </ul>
+              </td>
+              <td>
+                <a
+                  href={href}
+                  class="btn btn-primary btn-sm whitespace-nowrap"
+                  rel="sponsored nofollow noopener"
+                  target="_blank"
+                  data-affiliate={provider.id}
+                  aria-label={`Visit ${provider.name} (opens in a new tab)`}
+                >
+                  Visit
+                  <Icon name="arrow-up-right" size={14} />
+                </a>
+                <a
+                  href={`/guides/best-llc-services/#${provider.id}`}
+                  class="mt-1.5 block text-center text-[10px] font-medium text-muted hover:text-accent"
+                >
+                  Review
+                </a>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+  <p class="border-t border-line bg-surface-2 px-4 py-2.5 text-[10px] leading-snug text-muted">
+    {note} Prices verified December 2026.
+  </p>
+</div>
+
+{mobileCards && (
+  <div class="grid gap-4 md:hidden">
+    {providers.map((provider) => (
+      <ProviderCard provider={provider} state={state} compact showCons={false} />
+    ))}
+  </div>
+)}

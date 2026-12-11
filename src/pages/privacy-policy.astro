@@ -1,0 +1,248 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CTABand from '../components/CTABand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../lib/site';
+import { breadcrumbSchema, webPageSchema } from '../lib/schema';
+
+const pageTitle = 'Privacy Policy | FoundersLLC';
+const description =
+  'How FoundersLLC handles data: local browser preferences, server logs, affiliate cookies, email, your privacy rights under CCPA and GDPR, and how to contact us.';
+const path = '/privacy-policy/';
+
+const schema = [
+  webPageSchema({
+    name: pageTitle,
+    description,
+    path,
+    type: 'WebPage',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Privacy Policy', path },
+  ]),
+];
+---
+
+<BaseLayout title={pageTitle} description={description} path={path} schema={schema}>
+  <PageHero
+    eyebrow="Privacy"
+    title="Privacy policy"
+    description="FoundersLLC is a static, no-account website. This policy explains the limited data we handle, the preferences stored in your browser, and the choices you have."
+    breadcrumbs={[{ name: 'Privacy Policy', path }]}
+  >
+    <div slot="meta">
+      <span>Effective December 11, 2026</span>
+    </div>
+  </PageHero>
+
+  <section class="section-tight">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
+        <article class="article max-w-none">
+          <h2>1. Who we are</h2>
+          <p>
+            FoundersLLC (“FoundersLLC,” “we,” “us,” or “our”) operates
+            {' '}<a href={site.url}>foundersllc.online</a>, an independent comparison and educational
+            website for US business formation. You can reach us at
+            {' '}<a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+
+          <h2>2. Information you provide</h2>
+          <p>
+            We do not require an account, login, or payment to use this site. If you email us, we receive
+            your email address, name (if you include it), and the contents of your message. We use that
+            information only to respond and, where relevant, to correct or improve our content.
+          </p>
+          <p>
+            We do not ask for Social Security numbers, EINs, passport data, bank details, or other
+            sensitive personal information. Please do not send those to us by email.
+          </p>
+
+          <h2>3. Information collected automatically</h2>
+          <p>
+            Like most websites, our hosting provider (Cloudflare Pages) processes standard technical
+            data when you visit: IP address, browser type, device type, requested URL, referrer, and
+            timestamps. This data is used for security, performance, and aggregate traffic measurement.
+            We do not use it to identify individual visitors.
+          </p>
+          <p>
+            We do not currently run third-party advertising networks, cross-site behavioral tracking, or
+            invasive analytics on this site. If that changes, we will update this policy and provide
+            appropriate choices before activating the new tool.
+          </p>
+
+          <h2>4. Local browser storage</h2>
+          <p>
+            FoundersLLC stores a few preferences in your browser using <code>localStorage</code>. This is
+            not a tracking cookie, and it is not sent to our servers. It exists so the site remembers your
+            choices between visits.
+          </p>
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Purpose</th>
+                  <th>Retention</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>fl-theme</code></td>
+                  <td>Stores your light or dark mode preference.</td>
+                  <td>Until you clear browser data.</td>
+                </tr>
+                <tr>
+                  <td><code>fl-accent</code></td>
+                  <td>Stores your chosen accent color.</td>
+                  <td>Until you clear browser data.</td>
+                </tr>
+                <tr>
+                  <td><code>fl-post-llc-checklist</code></td>
+                  <td>Saves your progress on the post-LLC checklist.</td>
+                  <td>Until you clear browser data or reset the checklist.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            You can clear these values at any time through your browser settings. The site will continue
+            to work with default preferences.
+          </p>
+
+          <h2>5. Affiliate links and third-party cookies</h2>
+          <p>
+            Some outbound links are affiliate links. When you click one, the provider or its affiliate
+            network may set a cookie or similar identifier in your browser to attribute a potential
+            purchase. Those cookies are controlled by the third party, not FoundersLLC, and are subject
+            to that party’s privacy policy.
+          </p>
+          <p>
+            We do not receive your payment details, bank information, or the contents of your purchase.
+            We may receive aggregate reporting such as clicks, conversions, and commission totals. See
+            our <a href="/affiliate-disclosure/">affiliate disclosure</a> for the commercial
+            relationships.
+          </p>
+
+          <h2>6. How we use information</h2>
+          <ul>
+            <li>To respond to emails and correction requests.</li>
+            <li>To maintain the security and performance of the site.</li>
+            <li>To understand aggregate traffic and improve content.</li>
+            <li>To comply with legal obligations and enforce our terms.</li>
+          </ul>
+          <p>We do not sell personal information, and we do not share it for cross-context behavioral advertising.</p>
+
+          <h2>7. Legal bases (EEA, UK, Switzerland)</h2>
+          <p>
+            Where data protection law requires a legal basis, we rely on our legitimate interests in
+            operating and securing the site, your consent where required (for example, non-essential
+            cookies set by third parties), and compliance with legal obligations. You may withdraw
+            consent at any time through your browser settings.
+          </p>
+
+          <h2>8. Your privacy rights</h2>
+          <p>
+            Depending on where you live, you may have the right to access, correct, delete, or port
+            personal information; to object to or restrict certain processing; to opt out of the sale or
+            sharing of personal information; and to appeal a privacy decision. California residents have
+            rights under the CCPA/CPRA, including the right to know, delete, correct, and limit the use
+            of sensitive personal information.
+          </p>
+          <p>
+            To exercise a right, email <a href={`mailto:${site.email}`}>{site.email}</a> with the subject
+            “Privacy request.” We may need to verify your identity before acting. We will respond within
+            the timeframe required by applicable law. You will not be discriminated against for
+            exercising a privacy right.
+          </p>
+
+          <h2>9. Data retention</h2>
+          <p>
+            Email correspondence is retained only as long as needed to resolve the matter and maintain
+            reasonable business records. Server logs are retained according to our hosting provider’s
+            standard retention settings. Browser preferences remain until you clear them.
+          </p>
+
+          <h2>10. Security</h2>
+          <p>
+            The site is served over HTTPS and hosted on Cloudflare Pages. We use reasonable technical and
+            organizational measures to protect the limited data we handle. No method of transmission or
+            storage is completely secure, and we cannot guarantee absolute security.
+          </p>
+
+          <h2>11. Children</h2>
+          <p>
+            FoundersLLC is intended for adults and is not directed to children under 13. We do not
+            knowingly collect personal information from children. If you believe a child has provided
+            information to us, contact us and we will delete it.
+          </p>
+
+          <h2>12. International visitors</h2>
+          <p>
+            The site is operated from the United States. If you access it from another country, you
+            understand that information may be processed in the United States, where privacy laws may
+            differ from those in your jurisdiction.
+          </p>
+
+          <h2>13. Changes to this policy</h2>
+          <p>
+            We may update this policy to reflect changes in our practices, technology, or legal
+            requirements. The effective date at the top of the page will change, and material updates
+            will be highlighted on the site where appropriate.
+          </p>
+
+          <h2>14. Contact</h2>
+          <p>
+            Questions about this policy or your data:
+            {' '}<a href={`mailto:${site.email}`}>{site.email}</a>. We are not a law firm and cannot
+            provide legal advice, but we take privacy questions seriously.
+          </p>
+        </article>
+
+        <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Privacy at a glance</h2>
+            <ul class="mt-3 space-y-3 text-xs">
+              <li class="flex gap-2"><Icon name="check" size={14} class="mt-0.5 shrink-0 text-success" />No account required.</li>
+              <li class="flex gap-2"><Icon name="check" size={14} class="mt-0.5 shrink-0 text-success" />No advertising trackers.</li>
+              <li class="flex gap-2"><Icon name="check" size={14} class="mt-0.5 shrink-0 text-success" />Preferences stay in your browser.</li>
+              <li class="flex gap-2"><Icon name="check" size={14} class="mt-0.5 shrink-0 text-success" />We do not sell personal information.</li>
+              <li class="flex gap-2"><Icon name="info" size={14} class="mt-0.5 shrink-0 text-accent" />Affiliate partners may set cookies after a click.</li>
+            </ul>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Your controls</h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">
+              Clear site data in your browser to remove stored preferences. Use your browser’s
+              cookie controls to limit third-party cookies. Email us to exercise access or deletion
+              rights.
+            </p>
+            <a href={`mailto:${site.email}`} class="btn btn-secondary btn-sm mt-3 w-full">
+              <Icon name="mail" size={14} />
+              Contact privacy
+            </a>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Related</h2>
+            <ul class="mt-2 space-y-2 text-xs">
+              <li><a href="/terms/" class="link">Terms of use</a></li>
+              <li><a href="/affiliate-disclosure/" class="link">Affiliate disclosure</a></li>
+              <li><a href="/about/" class="link">About FoundersLLC</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    title="No account. No dark patterns."
+    description="The comparison tools are free and require no email. If you have a privacy question, contact us directly."
+    secondaryHref="/affiliate-disclosure/"
+    secondaryLabel="Affiliate disclosure"
+  />
+</BaseLayout>

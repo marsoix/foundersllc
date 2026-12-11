@@ -1,0 +1,503 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import FAQSection from '../../components/FAQSection.astro';
+import CTABand from '../../components/CTABand.astro';
+import Icon from '../../components/Icon.astro';
+import { getState, states } from '../../data/states';
+import { bestSupport, editorChoice } from '../../data/affiliates';
+import { affiliatePath, formatCurrency } from '../../lib/format';
+import { articleSchema, breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+const pageTitle = 'Wyoming vs. Delaware LLC (2026): Which State Should You Choose? | FoundersLLC';
+const description =
+  'Wyoming vs. Delaware LLC comparison for US and non-US founders: filing fees, annual costs, privacy, franchise taxes, VC expectations, and when each state actually makes sense.';
+const path = '/guides/wyoming-vs-delaware-llc/';
+const wyoming = getState('wyoming') ?? states[0];
+const delaware = getState('delaware') ?? states[0];
+
+const faqs = [
+  {
+    question: 'Is Wyoming or Delaware better for an LLC?',
+    answer:
+      'Wyoming is better for most bootstrapped, e-commerce, holding, and privacy-conscious LLCs because it has lower annual costs ($60 versus $300), no state income tax, and simple filing requirements. Delaware is better when you plan to raise venture capital, issue equity to investors, or need the predictability of Delaware corporate law. For a local business, your home state usually beats both.',
+  },
+  {
+    question: 'Do I need to live in Wyoming or Delaware to form an LLC there?',
+    answer:
+      'No. Neither state requires owners to be residents or US citizens. Both require a registered agent with a physical address in the state. If you operate or hire in another state, you may need to register as a foreign LLC there and pay that state’s fees as well.',
+  },
+  {
+    question: 'Can a non-US resident form a Wyoming or Delaware LLC?',
+    answer:
+      'Yes. Non-residents can form and own a US LLC in either state. You will need a registered agent, an EIN from the IRS, and a US business bank account or a fintech platform that supports foreign-owned LLCs. You do not need a US visa, SSN, or physical address to form the company.',
+  },
+  {
+    question: 'Is Delaware really tax-free?',
+    answer:
+      'No. Delaware has no state sales tax, but LLCs pay a $300 annual franchise tax, and individuals pay Delaware income tax on income sourced to the state. If you live and operate elsewhere, your home state and federal taxes still apply. Delaware is not a loophole.',
+  },
+  {
+    question: 'Do I need a Delaware LLC to raise venture capital?',
+    answer:
+      'Not legally, but most institutional investors expect a Delaware C-corporation, not an LLC. If your plan is to raise a priced round, issue stock options, or add a board, forming a Delaware C-corp from the start is usually cleaner than converting an LLC later. Talk to a startup attorney before you choose.',
+  },
+  {
+    question: 'What if I form in Wyoming but live in California?',
+    answer:
+      'You will likely need to register your Wyoming LLC as a foreign LLC in California and pay California’s $800 minimum franchise tax anyway. California also taxes income sourced to the state. In that situation, a Wyoming LLC may add fees and paperwork without reducing your tax bill.',
+  },
+];
+
+const comparisonRows = [
+  {
+    label: 'Standard filing fee',
+    wyoming: formatCurrency(wyoming.filingFee),
+    delaware: formatCurrency(delaware.filingFee),
+  },
+  {
+    label: 'Annual requirement',
+    wyoming: `${formatCurrency(wyoming.annualReportFee)} annual report`,
+    delaware: `${formatCurrency(delaware.annualReportFee)} franchise tax`,
+  },
+  {
+    label: 'State income tax',
+    wyoming: 'None',
+    delaware: 'Progressive (on sourced income)',
+  },
+  {
+    label: 'State sales tax',
+    wyoming: 'Yes, but no state income tax',
+    delaware: 'None',
+  },
+  {
+    label: 'Member names on public filing',
+    wyoming: 'Not required',
+    delaware: 'Not required',
+  },
+  {
+    label: 'Business court',
+    wyoming: 'General state courts',
+    delaware: 'Court of Chancery (specialized)',
+  },
+  {
+    label: 'Investor familiarity',
+    wyoming: 'Low for institutional VC',
+    delaware: 'Very high',
+  },
+  {
+    label: 'Registered agent required',
+    wyoming: 'Yes',
+    delaware: 'Yes',
+  },
+  {
+    label: 'Best for',
+    wyoming: 'Bootstrapped, e-commerce, privacy, holding',
+    delaware: 'VC-backed startups and complex cap tables',
+  },
+];
+
+const scenarios = [
+  {
+    scenario: 'Bootstrapped SaaS or e-commerce brand',
+    pick: 'Wyoming',
+    why: 'Low annual cost, no state income tax, strong privacy defaults, and a simple annual report. You can operate from anywhere with a registered agent.',
+  },
+  {
+    scenario: 'Planning a priced VC round in 12–24 months',
+    pick: 'Delaware C-corp',
+    why: 'Most institutional investors expect Delaware corporate law, preferred stock, and a standard option pool. Converting an LLC later can trigger tax and paperwork.',
+  },
+  {
+    scenario: 'Local agency, restaurant, or storefront',
+    pick: 'Your home state',
+    why: 'You will need to register where you operate anyway. Forming in Wyoming or Delaware adds a second filing and registered agent without removing local taxes.',
+  },
+  {
+    scenario: 'Non-US founder selling digital products',
+    pick: 'Wyoming',
+    why: 'No US residency requirement, low maintenance, no state income tax, and a straightforward path to an EIN and US banking.',
+  },
+  {
+    scenario: 'Holding company for investments or IP',
+    pick: 'Wyoming or home state',
+    why: 'Wyoming’s low annual fee and privacy are attractive, but your CPA should model state tax nexus and the treatment of distributions.',
+  },
+  {
+    scenario: 'New York City consultant',
+    pick: 'New York',
+    why: 'New York’s publication requirement is expensive, but a Wyoming LLC serving NYC clients will still need New York registration and may pay New York tax.',
+  },
+];
+
+const schema = [
+  articleSchema({
+    headline: pageTitle,
+    description,
+    path,
+    datePublished: '2026-10-20',
+    dateModified: '2026-12-11',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Guides', path: '/guides/' },
+    { name: 'Wyoming vs. Delaware', path },
+  ]),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  path={path}
+  schema={schema}
+  ogType="article"
+>
+  <PageHero
+    eyebrow="State strategy"
+    title="Wyoming vs. Delaware LLC"
+    description="Wyoming is cheaper to own. Delaware is easier to fund. The right answer depends on how you will grow — and where you actually operate. Here is the decision framework we use."
+    breadcrumbs={[
+      { name: 'Guides', path: '/guides/' },
+      { name: 'Wyoming vs. Delaware', path },
+    ]}
+  />
+
+  <!-- Quick answer -->
+  <section class="section-tight">
+    <div class="container-page">
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="card p-6">
+          <div class="flex items-center justify-between gap-3">
+            <span class="badge">Best for most LLCs</span>
+            <span class="text-xs font-semibold text-muted">WY</span>
+          </div>
+          <h2 class="mt-4 text-xl font-bold tracking-tight text-ink">Wyoming</h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            The default choice for bootstrapped founders, e-commerce brands, holding companies, and
+            non-US residents who want low annual costs and privacy. No state income tax, a $60 annual
+            report, and no member names on the public filing.
+          </p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />$100 filing fee · $60 annual report</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />No state income tax</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />Privacy-friendly formation</li>
+            <li class="flex gap-2"><Icon name="x" size={15} class="mt-0.5 shrink-0 text-muted" />Less familiar to institutional VCs</li>
+          </ul>
+          <a href="/states/wyoming/" class="btn btn-secondary mt-5 w-full">
+            Wyoming LLC guide
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+
+        <div class="card p-6">
+          <div class="flex items-center justify-between gap-3">
+            <span class="badge">Best for venture capital</span>
+            <span class="text-xs font-semibold text-muted">DE</span>
+          </div>
+          <h2 class="mt-4 text-xl font-bold tracking-tight text-ink">Delaware</h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            The standard for VC-backed startups and complex ownership structures. Delaware’s Court of
+            Chancery and predictable corporate law make investor paperwork easier, but the $300 annual
+            franchise tax applies even at zero revenue.
+          </p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />$110 filing fee · $300 annual franchise tax</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />Investor-friendly legal system</li>
+            <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />No state sales tax</li>
+            <li class="flex gap-2"><Icon name="x" size={15} class="mt-0.5 shrink-0 text-muted" />Higher annual cost and legal fees</li>
+          </ul>
+          <a href="/states/delaware/" class="btn btn-secondary mt-5 w-full">
+            Delaware LLC guide
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section class="section border-y border-line bg-surface-2/50" aria-labelledby="compare-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Side by side"
+        title="Wyoming vs. Delaware at a glance"
+        lead="The numbers are only part of the decision. Court system, investor expectations, and where you actually operate matter just as much."
+        id="compare-title"
+      />
+
+      <div class="mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="data-table min-w-[620px]">
+            <caption class="sr-only">Wyoming and Delaware LLC comparison</caption>
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Wyoming</th>
+                <th scope="col">Delaware</th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparisonRows.map((row) => (
+                <tr>
+                  <th scope="row" class="px-4 py-3 text-left font-medium text-muted">{row.label}</th>
+                  <td class="text-xs font-medium text-ink">{row.wyoming}</td>
+                  <td class="text-xs font-medium text-ink">{row.delaware}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="border-t border-line bg-surface-2 px-4 py-2.5 text-[10px] leading-snug text-muted">
+          Fees verified December 2026. Delaware’s $300 LLC franchise tax is separate from the corporate
+          franchise tax calculated on authorized shares. Wyoming’s annual report has a $60 minimum.
+        </p>
+      </div>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-line bg-surface p-5">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Typical year one</p>
+          <div class="mt-2 flex items-end justify-between gap-3">
+            <div>
+              <p class="text-xs text-muted">Wyoming + Northwest</p>
+              <p class="text-2xl font-bold text-ink">{formatCurrency(wyoming.filingFee + bestSupport.pricing.formationFee)}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-muted">Delaware + Northwest</p>
+              <p class="text-2xl font-bold text-ink">{formatCurrency(delaware.filingFee + bestSupport.pricing.formationFee)}</p>
+            </div>
+          </div>
+          <p class="mt-2 text-[10px] leading-relaxed text-muted">
+            State filing fee + $39 base package. Registered agent included for year one.
+          </p>
+        </div>
+        <div class="rounded-xl border border-line bg-surface p-5">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Year two with registered agent</p>
+          <div class="mt-2 flex items-end justify-between gap-3">
+            <div>
+              <p class="text-xs text-muted">Wyoming</p>
+              <p class="text-2xl font-bold text-ink">{formatCurrency(wyoming.annualReportFee + bestSupport.pricing.registeredAgentRenewal)}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-muted">Delaware</p>
+              <p class="text-2xl font-bold text-ink">{formatCurrency(delaware.annualReportFee + bestSupport.pricing.registeredAgentRenewal)}</p>
+            </div>
+          </div>
+          <p class="mt-2 text-[10px] leading-relaxed text-muted">
+            Annual state fee + $125 registered agent renewal. Excludes local taxes and licenses.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Analysis -->
+  <section class="section">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
+        <article class="article max-w-none">
+          <h2>The case for Wyoming</h2>
+          <p>
+            Wyoming has become the default “remote LLC” state for three reasons: low cost, no state
+            income tax, and privacy. The filing fee is {formatCurrency(wyoming.filingFee)}, the annual
+            report starts at {formatCurrency(wyoming.annualReportFee)}, and the state does not require
+            member names on the public Articles of Organization.
+          </p>
+          <p>
+            Wyoming also has a modern LLC statute and a business-friendly reputation, but the practical
+            advantage for most founders is simple arithmetic. Over five years, a Wyoming LLC costs
+            substantially less to maintain than a Delaware LLC, and there is no franchise tax on top of
+            the annual report.
+          </p>
+          <p>
+            The catch is investor familiarity. Wyoming LLCs are common in e-commerce and real estate,
+            but they are not the standard for institutional venture rounds. If your plan involves a
+            priced seed or Series A, a Wyoming LLC may become a conversion project later.
+          </p>
+
+          <h2>The case for Delaware</h2>
+          <p>
+            Delaware’s advantage is not tax. It is legal infrastructure. The Court of Chancery handles
+            complex business disputes without juries, and generations of startup financings, option
+            plans, and investor agreements have been drafted around Delaware law. Investors and their
+            lawyers know how it works.
+          </p>
+          <p>
+            That predictability is valuable when you raise money, add a board, issue options, or sell
+            the company. It is less valuable when you are a solo founder selling a digital product in
+            your first year. Delaware’s {formatCurrency(delaware.annualReportFee)} annual franchise tax
+            applies even if the company earns nothing.
+          </p>
+
+          <h2>The rule most founders miss: where you operate</h2>
+          <p>
+            You can form an LLC in any state, but you generally must register as a foreign LLC in the
+            state where you actually do business. That means a second filing, a second registered agent,
+            and potentially the same state taxes you were trying to avoid.
+          </p>
+          <p>
+            A Wyoming LLC run by a California founder still owes California’s $800 minimum franchise
+            tax if it is doing business in California. A Delaware LLC with an office in Texas still
+            needs Texas registration. State choice does not override physical operations, employees, or
+            where your customers receive services.
+          </p>
+
+          <h2>What about non-US founders?</h2>
+          <p>
+            Neither Wyoming nor Delaware requires US residency, a visa, or a Social Security number.
+            Non-US founders can form either entity, obtain an EIN, and open a US business bank account
+            or use a fintech platform that supports foreign-owned companies.
+          </p>
+          <p>
+            For a non-US founder launching an e-commerce or digital business without venture funding,
+            Wyoming is usually the lower-cost and simpler choice. For a non-US founder building a
+            venture-track startup with US investors, Delaware is usually the expected structure.
+          </p>
+
+          <h2>When an LLC is the wrong tool</h2>
+          <p>
+            If you plan to raise venture capital, grant stock options, or bring on investors through
+            preferred stock, a Delaware C-corporation is often the right structure from day one. An LLC
+            can work, but venture term sheets are built around corporate stock, and converting later can
+            create tax and administrative friction.
+          </p>
+          <p>
+            This is one of the few decisions where spending a few hundred dollars on a startup attorney
+            before filing can save five figures later. We are not a law firm, and this guide is general
+            information — not legal or tax advice.
+          </p>
+
+          <div class="mt-6 grid gap-3 sm:grid-cols-2">
+            <a
+              href="/states/wyoming/"
+              class="rounded-xl border border-line bg-surface p-4 transition hover:border-accent"
+            >
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Form a Wyoming LLC</p>
+              <p class="mt-1 text-sm font-semibold text-ink">Read the Wyoming guide →</p>
+            </a>
+            <a
+              href="/states/delaware/"
+              class="rounded-xl border border-line bg-surface p-4 transition hover:border-accent"
+            >
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Form a Delaware LLC</p>
+              <p class="mt-1 text-sm font-semibold text-ink">Read the Delaware guide →</p>
+            </a>
+          </div>
+        </article>
+
+        <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Quick decision</h2>
+            <dl class="mt-3 space-y-3 text-sm">
+              <div class="flex items-center justify-between gap-3 border-b border-line pb-3">
+                <dt class="text-muted">Bootstrapped / e-commerce</dt>
+                <dd class="font-semibold text-ink">Wyoming</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-b border-line pb-3">
+                <dt class="text-muted">Raising VC</dt>
+                <dd class="font-semibold text-ink">Delaware C-corp</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-b border-line pb-3">
+                <dt class="text-muted">Local storefront</dt>
+                <dd class="font-semibold text-ink">Home state</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-muted">Non-US, no VC</dt>
+                <dd class="font-semibold text-ink">Wyoming</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-ink">Formation services</h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">
+              The same three services file in both states. Your state fee is passed through at cost.
+            </p>
+            <div class="mt-4 space-y-2">
+              <a
+                href={affiliatePath(editorChoice.affiliateUrl)}
+                class="btn btn-primary btn-sm w-full"
+                rel="sponsored nofollow noopener"
+                target="_blank"
+              >
+                {editorChoice.name}
+                <Icon name="arrow-up-right" size={13} />
+              </a>
+              <a
+                href={affiliatePath(bestSupport.affiliateUrl)}
+                class="btn btn-secondary btn-sm w-full"
+                rel="sponsored nofollow noopener"
+                target="_blank"
+              >
+                {bestSupport.name}
+                <Icon name="arrow-up-right" size={13} />
+              </a>
+            </div>
+            <a href="/guides/best-llc-services/" class="link mt-3 block text-center text-[11px]">
+              Read the full comparison →
+            </a>
+          </div>
+
+          <p class="px-1 text-[10px] leading-relaxed text-muted">
+            We may earn a commission from provider links. It does not change our analysis or the price
+            you pay.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scenarios -->
+  <section class="section border-y border-line bg-surface-2/50" aria-labelledby="scenarios-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Decision matrix"
+        title="Pick the state that matches your next 24 months"
+        lead="Do not optimize for a funding round you may never raise, and do not optimize for a filing fee while ignoring your home state's tax rules."
+        id="scenarios-title"
+      />
+
+      <div class="mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="data-table min-w-[720px]">
+            <thead>
+              <tr>
+                <th scope="col">Your situation</th>
+                <th scope="col">Recommended</th>
+                <th scope="col">Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scenarios.map((row) => (
+                <tr>
+                  <th scope="row" class="px-4 py-3 text-left font-semibold text-ink">{row.scenario}</th>
+                  <td class="whitespace-nowrap">
+                    <span class="badge">{row.pick}</span>
+                  </td>
+                  <td class="max-w-[420px] text-xs leading-relaxed text-muted">{row.why}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FAQSection
+    items={faqs}
+    eyebrow="Wyoming vs. Delaware FAQ"
+    title="The questions founders actually ask"
+    description="State residency, venture capital, taxes, and the foreign qualification rule."
+    id="wd-faq"
+  />
+
+  <CTABand
+    title="Compare formation costs for both states"
+    description="Use the calculator to see the first-year and year-two totals for a Wyoming or Delaware LLC with each of our recommended services."
+    secondaryHref="/states/"
+    secondaryLabel="All state guides"
+  />
+</BaseLayout>

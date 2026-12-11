@@ -1,0 +1,230 @@
+---
+import { states } from '../data/states';
+import { formatCurrency } from '../lib/format';
+import Icon from './Icon.astro';
+
+const taxStyles: Record<string, string> = {
+  None: 'text-success',
+  Flat: 'text-accent',
+  Progressive: 'text-warning',
+};
+---
+
+<div class="card p-4 sm:p-5">
+  <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_170px_170px]">
+    <div class="relative">
+      <label for="state-search" class="sr-only">Search states</label>
+      <Icon name="search" size={16} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+      <input
+        id="state-search"
+        type="search"
+        class="input pl-9"
+        placeholder="Search by state or abbreviation…"
+        autocomplete="off"
+      />
+    </div>
+    <div>
+      <label for="state-tax" class="sr-only">Filter by state income tax</label>
+      <select id="state-tax" class="select">
+        <option value="">All income tax types</option>
+        <option value="none">No state income tax</option>
+        <option value="flat">Flat income tax</option>
+        <option value="progressive">Progressive income tax</option>
+      </select>
+    </div>
+    <div>
+      <label for="state-sort" class="sr-only">Sort states</label>
+      <select id="state-sort" class="select">
+        <option value="name">Sort: A–Z</option>
+        <option value="fee">Sort: Lowest filing fee</option>
+        <option value="annual">Sort: Lowest annual fee</option>
+      </select>
+    </div>
+  </div>
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+    <p id="state-count" aria-live="polite">Showing {states.length} states and districts</p>
+    <button type="button" id="state-reset" class="font-medium text-accent hover:underline">
+      Reset filters
+    </button>
+  </div>
+</div>
+
+<div class="mt-5 hidden overflow-hidden rounded-2xl border border-line bg-surface shadow-sm md:block">
+  <div class="overflow-x-auto">
+    <table class="data-table min-w-[760px]">
+      <caption class="sr-only">LLC filing fees and annual requirements by state</caption>
+      <thead>
+        <tr>
+          <th scope="col">State</th>
+          <th scope="col">Filing fee</th>
+          <th scope="col">Annual fee</th>
+          <th scope="col">Processing time</th>
+          <th scope="col">Income tax</th>
+          <th scope="col"><span class="sr-only">Guide</span></th>
+        </tr>
+      </thead>
+      <tbody id="state-rows">
+        {states.map((state) => (
+          <tr
+            data-state-row
+            data-name={state.name.toLowerCase()}
+            data-abbrev={state.abbreviation.toLowerCase()}
+            data-tax={state.stateIncomeTax.toLowerCase()}
+            data-fee={state.filingFee}
+            data-annual={state.annualReportFee}
+          >
+            <th scope="row" class="px-4 py-3 text-left">
+              <a href={`/states/${state.slug}/`} class="group inline-flex items-center gap-2">
+                <span class="font-semibold text-ink group-hover:text-accent">{state.name}</span>
+                <span class="rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-muted">
+                  {state.abbreviation}
+                </span>
+              </a>
+            </th>
+            <td class="whitespace-nowrap font-semibold tabular-nums text-ink">
+              {formatCurrency(state.filingFee)}
+            </td>
+            <td class="whitespace-nowrap">
+              <span class="tabular-nums text-ink">
+                {state.annualReportFee === 0 ? 'No fee' : formatCurrency(state.annualReportFee)}
+              </span>
+              {state.annualFrequency !== 'None' && (
+                <span class="ml-1.5 text-[10px] text-muted">{state.annualFrequency}</span>
+              )}
+            </td>
+            <td class="whitespace-nowrap text-xs text-muted">{state.processingTime}</td>
+            <td class="whitespace-nowrap">
+              <span class={`inline-flex items-center gap-1.5 text-xs font-medium ${taxStyles[state.stateIncomeTax]}`}>
+                <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                {state.stateIncomeTax}
+              </span>
+            </td>
+            <td class="text-right">
+              <a href={`/states/${state.slug}/`} class="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-accent">
+                Guide
+                <Icon name="chevron-right" size={13} />
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="state-cards" class="mt-5 grid gap-3 sm:grid-cols-2 md:hidden">
+  {states.map((state) => (
+    <a
+      href={`/states/${state.slug}/`}
+      class="card card-hover block p-4"
+      data-state-row
+      data-name={state.name.toLowerCase()}
+      data-abbrev={state.abbreviation.toLowerCase()}
+      data-tax={state.stateIncomeTax.toLowerCase()}
+      data-fee={state.filingFee}
+      data-annual={state.annualReportFee}
+    >
+      <div class="flex items-center justify-between gap-3">
+        <span class="font-semibold text-ink">{state.name}</span>
+        <span class="rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-muted">
+          {state.abbreviation}
+        </span>
+      </div>
+      <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+        <div>
+          <dt class="text-[10px] uppercase tracking-wide text-muted">Filing</dt>
+          <dd class="font-semibold tabular-nums text-ink">{formatCurrency(state.filingFee)}</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] uppercase tracking-wide text-muted">Annual</dt>
+          <dd class="font-semibold tabular-nums text-ink">
+            {state.annualReportFee === 0 ? 'No fee' : formatCurrency(state.annualReportFee)}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-[10px] uppercase tracking-wide text-muted">Processing</dt>
+          <dd class="text-muted">{state.processingTime}</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] uppercase tracking-wide text-muted">Income tax</dt>
+          <dd class={`font-medium ${taxStyles[state.stateIncomeTax]}`}>{state.stateIncomeTax}</dd>
+        </div>
+      </dl>
+    </a>
+  ))}
+</div>
+
+<p id="state-empty" class="mt-6 hidden rounded-xl border border-line bg-surface-2 p-6 text-center text-sm text-muted">
+  No states match those filters. Try a different search or reset the filters.
+</p>
+
+<script>
+  const search = document.getElementById('state-search') as HTMLInputElement | null;
+  const tax = document.getElementById('state-tax') as HTMLSelectElement | null;
+  const sort = document.getElementById('state-sort') as HTMLSelectElement | null;
+  const reset = document.getElementById('state-reset');
+  const count = document.getElementById('state-count');
+  const empty = document.getElementById('state-empty');
+  const tableBody = document.getElementById('state-rows');
+  const cards = document.getElementById('state-cards');
+
+  function rows(): HTMLElement[] {
+    return Array.from(document.querySelectorAll<HTMLElement>('[data-state-row]'));
+  }
+
+  function sortItems(container: HTMLElement | null, mode: string): void {
+    if (!container) return;
+    const items = Array.from(container.children) as HTMLElement[];
+    items.sort((a, b) => {
+      if (mode === 'fee') return Number(a.dataset.fee) - Number(b.dataset.fee);
+      if (mode === 'annual') return Number(a.dataset.annual) - Number(b.dataset.annual);
+      return (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '');
+    });
+    items.forEach((item) => container.appendChild(item));
+  }
+
+  function apply(): void {
+    const query = (search?.value ?? '').trim().toLowerCase();
+    const taxValue = tax?.value ?? '';
+    let visible = 0;
+    let total = 0;
+
+    rows().forEach((row) => {
+      total += 1;
+      const name = row.dataset.name ?? '';
+      const abbrev = row.dataset.abbrev ?? '';
+      const rowTax = row.dataset.tax ?? '';
+      const matchesQuery = query === '' || name.includes(query) || abbrev.includes(query);
+      const matchesTax = taxValue === '' || rowTax === taxValue;
+      const show = matchesQuery && matchesTax;
+      row.classList.toggle('hidden', !show);
+      if (show) visible += 1;
+    });
+
+    const visibleUnique = visible / 2;
+    if (count) {
+      count.textContent =
+        visibleUnique === total / 2
+          ? `Showing ${visibleUnique} states and districts`
+          : `Showing ${visibleUnique} of ${total / 2} states and districts`;
+    }
+    empty?.classList.toggle('hidden', visible > 0);
+
+    const mode = sort?.value ?? 'name';
+    sortItems(tableBody, mode);
+    sortItems(cards, mode);
+  }
+
+  search?.addEventListener('input', apply);
+  tax?.addEventListener('change', apply);
+  sort?.addEventListener('change', apply);
+  reset?.addEventListener('click', () => {
+    if (search) search.value = '';
+    if (tax) tax.value = '';
+    if (sort) sort.value = 'name';
+    apply();
+    search?.focus();
+  });
+
+  apply();
+</script>

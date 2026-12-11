@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../lib/site';
+---
+
+<div class="border-b border-line bg-surface-2">
+  <div class="container-page flex items-center justify-center gap-2 py-2 text-center">
+    <Icon name="info" size={13} class="hidden shrink-0 text-accent sm:block" />
+    <p class="text-[11px] leading-snug text-muted sm:text-xs">
+      {site.disclosure}
+      <a href="/affiliate-disclosure/" class="ml-1 font-medium text-ink underline decoration-line-strong underline-offset-2 hover:text-accent">Learn more<span class="sr-only"> about our affiliate disclosure</span></a>
+    </p>
+  </div>
+</div>

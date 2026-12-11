@@ -1,0 +1,420 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Checklist from '../../components/Checklist.astro';
+import LaunchCard from '../../components/LaunchCard.astro';
+import FAQSection from '../../components/FAQSection.astro';
+import CTABand from '../../components/CTABand.astro';
+import Icon from '../../components/Icon.astro';
+import { storePick, websitePick } from '../../data/affiliates';
+import { articleSchema, breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+const pageTitle = 'Post-LLC Checklist: What to Do After Your LLC Is Approved (2026) | FoundersLLC';
+const description =
+  'A free interactive checklist for new LLC owners: stamped documents, operating agreement, EIN, business bank account, compliance calendar, website, insurance, and bookkeeping.';
+const path = '/guides/post-llc-checklist/';
+
+const sections = [
+  {
+    title: 'Your first 48 hours',
+    description: 'Secure the documents and get the compliance date on your calendar before anything else.',
+    items: [
+      {
+        id: 'download-approval',
+        label: 'Download your stamped formation documents',
+        detail: 'Save the approved Articles of Organization and state entity number as PDFs in a shared folder.',
+      },
+      {
+        id: 'backup-documents',
+        label: 'Back up your formation file',
+        detail: 'Keep copies of the state approval, EIN letter, operating agreement, and registered agent contract in one folder.',
+      },
+      {
+        id: 'verify-name-address',
+        label: 'Verify your legal name and address everywhere',
+        detail: 'Your bank, payment processor, state filing, website footer, and invoices should use the exact legal name.',
+      },
+      {
+        id: 'calendar-annual-report',
+        label: 'Add your annual report deadline to your calendar',
+        detail: 'Set a reminder 30 days before the due date and a second reminder one week before.',
+      },
+    ],
+  },
+  {
+    title: 'Legal and tax foundation',
+    description: 'The documents and accounts that make the LLC real in the eyes of banks, the IRS, and customers.',
+    items: [
+      {
+        id: 'operating-agreement',
+        label: 'Sign a written operating agreement',
+        detail: 'Even single-member LLCs should document ownership, voting, distributions, and what happens if a member leaves.',
+      },
+      {
+        id: 'ein',
+        label: 'Apply for an EIN',
+        detail: 'Use the IRS online application — it is free. Never pay a third party to type your information into the IRS form.',
+      },
+      {
+        id: 'tax-classification',
+        label: 'Choose your tax classification',
+        detail: 'Default sole proprietorship or partnership is fine for most new LLCs. Consider an S-corp election only when profit justifies payroll.',
+      },
+      {
+        id: 'business-bank',
+        label: 'Open a dedicated business bank account',
+        detail: 'Bring your EIN letter, formation documents, operating agreement, and ID. Mercury, Relay, and local banks are common choices.',
+      },
+      {
+        id: 'business-card',
+        label: 'Get a business credit card',
+        detail: 'Use it for every business expense. It builds business credit and keeps your bookkeeping clean.',
+      },
+    ],
+  },
+  {
+    title: 'Money and operations',
+    description: 'Set up the financial plumbing before your first sale, not after your first tax return.',
+    items: [
+      {
+        id: 'bookkeeping',
+        label: 'Connect bookkeeping software',
+        detail: 'Link your bank and card accounts to a tool like Wave, QuickBooks, or Xero and categorize transactions monthly.',
+      },
+      {
+        id: 'payments',
+        label: 'Set up payment processing',
+        detail: 'Match the legal name, EIN, bank account, and website domain across Stripe, Shopify Payments, or your processor.',
+      },
+      {
+        id: 'invoices',
+        label: 'Create invoice and receipt templates',
+        detail: 'Include your legal name, address, EIN on request, payment terms, and refund policy.',
+      },
+      {
+        id: 'separate-funds',
+        label: 'Stop mixing personal and business expenses',
+        detail: 'Commingled funds are the fastest way to lose liability protection and the slowest way to file taxes.',
+      },
+    ],
+  },
+  {
+    title: 'Compliance calendar',
+    description: 'Recurring obligations that keep the LLC in good standing. Dates vary by state.',
+    items: [
+      {
+        id: 'annual-report',
+        label: 'Mark your state annual report or franchise tax deadline',
+        detail: 'Check your state guide for the exact fee and frequency. Late filing can mean penalties or administrative dissolution.',
+      },
+      {
+        id: 'registered-agent-renewal',
+        label: 'Track registered agent renewal',
+        detail: 'All three recommended providers charge $95–$125 per year after the first year. Keep a card on file or calendar the date.',
+      },
+      {
+        id: 'sales-tax-permit',
+        label: 'Register for sales tax where you have nexus',
+        detail: 'Start with your home state. Add states as you cross economic thresholds or hold inventory there.',
+      },
+      {
+        id: 'local-license',
+        label: 'Check city and county business licenses',
+        detail: 'A state LLC does not replace local licensing, zoning, or health permits.',
+      },
+      {
+        id: 'boi-check',
+        label: 'Confirm current beneficial ownership (BOI) rules',
+        detail: 'FinCEN rules changed in 2025 and most domestically formed LLCs are exempt. Verify the current guidance before filing anything.',
+      },
+    ],
+  },
+  {
+    title: 'Brand and website',
+    description: 'A credible online presence is not legally required, but it is commercially necessary.',
+    items: [
+      {
+        id: 'domain',
+        label: 'Register your domain',
+        detail: 'Buy the .com and the most obvious misspelling. Keep the registration in the business name or a business email.',
+      },
+      {
+        id: 'website',
+        label: 'Launch a website',
+        detail: 'Use Weblium for a fast service-business site or Shopify if you sell products. Publish clear contact, refund, and privacy pages.',
+      },
+      {
+        id: 'business-email',
+        label: 'Set up a business email address',
+        detail: 'Use your domain, not a personal Gmail address. Set up SPF, DKIM, and DMARC if your provider supports it.',
+      },
+      {
+        id: 'google-profile',
+        label: 'Create a Google Business Profile and analytics',
+        detail: 'Claim your listing, add your address or service area, and install privacy-friendly analytics on your site.',
+      },
+    ],
+  },
+  {
+    title: 'Protect the business',
+    description: 'Insurance, contracts, and intellectual property are cheaper now than after a dispute.',
+    items: [
+      {
+        id: 'insurance',
+        label: 'Get a business insurance quote',
+        detail: 'General liability is the baseline. Add professional liability, product liability, or cyber coverage based on your model.',
+      },
+      {
+        id: 'contracts',
+        label: 'Put customer and contractor agreements in writing',
+        detail: 'Define scope, payment terms, IP ownership, confidentiality, and termination. Templates are a starting point, not a substitute for review.',
+      },
+      {
+        id: 'trademark',
+        label: 'Search and file your trademark',
+        detail: 'Registering an LLC does not give you national trademark rights. Search the USPTO and file once the brand is worth protecting.',
+      },
+      {
+        id: 'policies',
+        label: 'Publish privacy policy and terms of service',
+        detail: 'Required by many payment processors and app stores, and expected by customers. Keep them accurate to your actual data practices.',
+      },
+    ],
+  },
+  {
+    title: 'Your first 90 days',
+    description: 'The habits that turn a compliant LLC into a durable business.',
+    items: [
+      {
+        id: 'pricing',
+        label: 'Review pricing and gross margin',
+        detail: 'Know your landed cost, fees, shipping, and ad spend. A growing store with negative margin is not progress.',
+      },
+      {
+        id: 'first-customers',
+        label: 'Talk to your first ten customers',
+        detail: 'Ask why they bought, what almost stopped them, and what they expected. Product decisions should follow evidence.',
+      },
+      {
+        id: 'quarterly-taxes',
+        label: 'Set aside money for quarterly taxes',
+        detail: 'Self-employment tax and income tax are not withheld automatically. Transfer a percentage of every payout to a tax reserve.',
+      },
+    ],
+  },
+];
+
+const faqs = [
+  {
+    question: 'What should I do immediately after my LLC is approved?',
+    answer:
+      'Download and back up the stamped formation documents, confirm your legal name and address, apply for an EIN, sign your operating agreement, open a business bank account, and put your annual report deadline on the calendar. Those six steps prevent most early compliance problems.',
+  },
+  {
+    question: 'Do I need an operating agreement for a single-member LLC?',
+    answer:
+      'Most states do not require you to file one, but you should still have a signed written agreement. Banks, payment processors, and investors often ask for it, and it documents ownership, distributions, and what happens if you add a partner or sell the business.',
+  },
+  {
+    question: 'When is my first annual report due?',
+    answer:
+      'It depends on the state. Some states require a report in the anniversary month, others use a fixed date, and a few have no annual report at all. Check your state guide for the exact fee and frequency, then set two calendar reminders: 30 days before and 7 days before the deadline.',
+  },
+  {
+    question: 'Do I need a separate business bank account?',
+    answer:
+      'Yes. Mixing personal and business money weakens the liability protection of the LLC and makes bookkeeping and taxes much harder. Open an account in the exact legal name of the LLC as soon as you have your EIN and formation documents.',
+  },
+  {
+    question: 'Do I need to file beneficial ownership information with FinCEN?',
+    answer:
+      'The rules changed in 2025. Under the current interim final rule, most LLCs formed in the United States are exempt from BOI reporting, while foreign reporting companies still have obligations. Check FinCEN’s current guidance or ask your accountant before assuming you do — or do not — need to file.',
+  },
+  {
+    question: 'Do I need a website right after forming my LLC?',
+    answer:
+      'It is not a legal requirement, but it is essential for credibility, payment processor verification, and customer acquisition. Weblium is enough for a service business; Shopify is the better fit for product sales. Publish contact, refund, privacy, and terms pages before you drive traffic.',
+  },
+  {
+    question: 'How much should I budget for annual compliance?',
+    answer:
+      'Plan for your state annual report or franchise tax, registered agent renewal ($95–$125), bookkeeping software, and any sales tax or local license fees. For a Wyoming LLC with a professional registered agent, a realistic baseline is roughly $155–$250 per year before accounting and taxes.',
+  },
+];
+
+const schema = [
+  articleSchema({
+    headline: pageTitle,
+    description,
+    path,
+    datePublished: '2026-11-05',
+    dateModified: '2026-12-11',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Guides', path: '/guides/' },
+    { name: 'Post-LLC Checklist', path },
+  ]),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  path={path}
+  schema={schema}
+  ogType="article"
+>
+  <PageHero
+    eyebrow="Launch checklist"
+    title="What to do after your LLC is approved"
+    description="Approval is the starting line, not the finish. Work through this checklist to get your EIN, bank account, compliance calendar, website, and financial systems in place — with progress saved in your browser."
+    breadcrumbs={[
+      { name: 'Guides', path: '/guides/' },
+      { name: 'Post-LLC Checklist', path },
+    ]}
+  />
+
+  <section class="section-tight">
+    <div class="container-page">
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="card p-5">
+          <span class="icon-tile"><Icon name="file-text" size={18} /></span>
+          <h2 class="mt-3 text-sm font-semibold text-ink">Do these today</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">
+            Back up your approval, apply for an EIN, sign your operating agreement, and calendar your
+            annual report deadline.
+          </p>
+        </div>
+        <div class="card p-5">
+          <span class="icon-tile"><Icon name="bank" size={18} /></span>
+          <h2 class="mt-3 text-sm font-semibold text-ink">Do these this week</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">
+            Open a business bank account, connect bookkeeping, set up a business email, and register
+            for any required local licenses.
+          </p>
+        </div>
+        <div class="card p-5">
+          <span class="icon-tile"><Icon name="globe" size={18} /></span>
+          <h2 class="mt-3 text-sm font-semibold text-ink">Do these this month</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">
+            Launch a website, get an insurance quote, publish your policies, and set aside money for
+            quarterly taxes.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8">
+        <Checklist sections={sections} />
+      </div>
+
+      <div class="mt-6 rounded-xl border border-line bg-surface-2 p-4">
+        <p class="flex items-start gap-2 text-[10px] leading-relaxed text-muted">
+          <Icon name="info" size={14} class="mt-0.5 shrink-0 text-accent" />
+          This checklist is general information, not legal, tax, or insurance advice. Requirements
+          vary by state, industry, and business model. Confirm deadlines and licenses with your state,
+          a licensed attorney, or a CPA.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-y border-line bg-surface-2/50" aria-labelledby="cost-title">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <div>
+          <p class="eyebrow">Why it matters</p>
+          <h2 id="cost-title" class="section-title mt-3">The cost of skipping compliance</h2>
+          <p class="section-lead mt-4">
+            Annual reports and registered agent renewals feel optional until the state dissolves your
+            LLC or your marketplace account gets flagged. These are real examples, not hypotheticals.
+          </p>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-4 rounded-xl border border-line bg-surface p-4">
+            <div>
+              <p class="text-sm font-semibold text-ink">Florida late annual report</p>
+              <p class="mt-0.5 text-xs text-muted">A $400 penalty is added immediately after the May 1 deadline.</p>
+            </div>
+            <span class="shrink-0 text-sm font-bold text-warning">$400</span>
+          </div>
+          <div class="flex items-start justify-between gap-4 rounded-xl border border-line bg-surface p-4">
+            <div>
+              <p class="text-sm font-semibold text-ink">California missed Statement of Information</p>
+              <p class="mt-0.5 text-xs text-muted">The state can impose a $250 penalty and eventually suspend the LLC.</p>
+            </div>
+            <span class="shrink-0 text-sm font-bold text-warning">$250</span>
+          </div>
+          <div class="flex items-start justify-between gap-4 rounded-xl border border-line bg-surface p-4">
+            <div>
+              <p class="text-sm font-semibold text-ink">Lost marketplace account</p>
+              <p class="mt-0.5 text-xs text-muted">An administratively dissolved LLC can fail verification and lose payouts.</p>
+            </div>
+            <span class="shrink-0 text-sm font-bold text-warning">Revenue</span>
+          </div>
+          <div class="flex items-start justify-between gap-4 rounded-xl border border-line bg-surface-2 p-4">
+            <div>
+              <p class="text-sm font-semibold text-ink">Cheapest fix</p>
+              <p class="mt-0.5 text-xs text-muted">Two calendar reminders and a $60–$150 annual budget.</p>
+            </div>
+            <span class="shrink-0 text-sm font-bold text-success">Minutes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="next-title">
+    <div class="container-page">
+      <SectionHead
+        eyebrow="Next step"
+        title="Turn the LLC into a real business"
+        lead="Compliance protects the entity. A credible online presence and a working checkout are what actually generate revenue."
+        id="next-title"
+      />
+
+      <div class="mt-8 grid gap-5 lg:grid-cols-2">
+        <LaunchCard
+          provider={websitePick}
+          useCase="A professional site for your service business, agency, or consultancy"
+          category="Website builder"
+          priceLabel="Free plan / pro from"
+        />
+        <LaunchCard
+          provider={storePick}
+          useCase="A product store with checkout, payments, and fulfillment"
+          category="E-commerce"
+          priceLabel="Trial from"
+        />
+      </div>
+
+      <div class="mt-5 flex flex-col items-start justify-between gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
+        <p class="text-xs leading-relaxed text-muted">
+          Need a formation service first? Compare the three providers we recommend, including year-two
+          registered agent renewals.
+        </p>
+        <a href="/guides/best-llc-services/" class="btn btn-secondary btn-sm shrink-0">
+          Compare services
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <FAQSection
+    items={faqs}
+    eyebrow="Post-LLC FAQ"
+    title="Questions after approval"
+    description="EINs, operating agreements, annual reports, banking, BOI, and what to do first."
+    id="post-llc-faq"
+  />
+
+  <CTABand
+    title="Start with the right formation service"
+    description="If you have not filed yet, compare the three services we trust and see your exact first-year cost before you commit."
+    secondaryHref="/#calculator"
+    secondaryLabel="Open the calculator"
+  />
+</BaseLayout>
